@@ -1,0 +1,2712 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>おうちフォトハント TV — テレビ×スマホ 早撮りカメラゲーム</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap');
+
+    :root {
+      --bg-deep: #0b1120;
+      --bg-studio: #131c36;
+      --gold: #facc15;
+      --coral: #fb7185;
+      --mint: #34d399;
+      --sky: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'M PLUS Rounded 1c', 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #1e2952 0%, #0b1120 65%, #070b14 100%);
+      color: #f8fafc;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    .studio-card {
+      background: rgba(20, 29, 54, 0.85);
+      border: 2px solid rgba(148, 163, 184, 0.22);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 18px 40px -15px rgba(0, 0, 0, 0.65);
+    }
+
+    .tv-glow {
+      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.45), 0 20px 50px -12px rgba(250, 204, 21, 0.22);
+    }
+
+    .btn-pop {
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, filter 0.14s ease;
+    }
+    .btn-pop:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+    .btn-pop:active:not(:disabled) {
+      transform: translateY(1px) scale(0.97);
+    }
+    .btn-pop:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0; }
+      70% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes countPulse {
+      0% { transform: scale(0.4); opacity: 0; }
+      40% { transform: scale(1.18); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-count {
+      animation: countPulse 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes flashShutter {
+      0% { opacity: 0.9; }
+      100% { opacity: 0; }
+    }
+    .shutter-flash {
+      animation: flashShutter 0.35s ease-out forwards;
+    }
+
+    #tv-qr-box img, #tv-qr-box canvas {
+      margin: 0 auto;
+      border-radius: 10px;
+      max-width: 100%;
+      height: auto;
+    }
+
+    .cat-pill.active {
+      background: linear-gradient(135deg, #facc15, #f59e0b);
+      color: #0f172a;
+      border-color: #fde047;
+      box-shadow: 0 6px 18px -4px rgba(250, 204, 21, 0.45);
+    }
+
+    .opt-pill.active {
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #ffffff;
+      border-color: #7dd3fc;
+      box-shadow: 0 6px 16px -4px rgba(56, 189, 248, 0.45);
+    }
+
+    .photo-card-ng {
+      opacity: 0.55;
+      filter: grayscale(0.75);
+      border-color: #f43f5e !important;
+    }
+
+    /* Hide scrollbar cleanly for horizontal strips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="selection:bg-yellow-300 selection:text-slate-900">
+
+  <!-- Global Top Bar -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-2.5">
+      <button id="btn-home-logo" class="flex items-center gap-2.5 text-left focus:outline-none">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-yellow-400 to-orange-500 text-xl shadow-lg">📸</span>
+        <div>
+          <div class="text-base font-black tracking-tight text-white sm:text-lg leading-tight">おうちフォトハント <span class="text-yellow-400">TV</span></div>
+          <div id="header-mode-badge" class="text-[11px] font-bold text-slate-400">テレビ×スマホ 早撮りゲーム</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-sound-toggle" class="btn-pop flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-3 py-1.5 text-xs font-bold text-slate-200 hover:border-slate-500" aria-label="効果音のオンオフ">
+          <span id="sound-icon">🔊</span>
+          <span class="hidden sm:inline" id="sound-label">音ON</span>
+        </button>
+        <button id="btn-back-home" class="hidden btn-pop rounded-xl border border-slate-700 bg-slate-800/90 px-3 py-1.5 text-xs font-bold text-slate-200 hover:border-rose-400 hover:text-rose-200">
+          🏠 トップへ
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="pointer-events-none fixed left-1/2 top-16 z-50 -translate-x-1/2 flex flex-col gap-2 w-[90%] max-w-md"></div>
+
+  <!-- Shutter Flash Overlay -->
+  <div id="shutter-overlay" class="pointer-events-none fixed inset-0 z-50 bg-white opacity-0"></div>
+
+  <!-- Countdown Overlay -->
+  <div id="countdown-overlay" class="hidden fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950/90 backdrop-blur-md">
+    <div id="countdown-round-label" class="mb-3 rounded-full bg-yellow-400/20 border border-yellow-400/50 px-5 py-1.5 text-lg font-black text-yellow-300">ROUND 1</div>
+    <div id="countdown-number" class="text-8xl sm:text-9xl font-black text-white drop-shadow-[0_0_30px_rgba(250,204,21,0.7)]">3</div>
+    <div class="mt-4 text-base sm:text-xl font-bold text-slate-300">じゅんびは いいかな？</div>
+  </div>
+
+  <!-- Main Container -->
+  <main class="mx-auto max-w-6xl px-4 py-6 pb-16">
+
+    <!-- =========================================================
+         VIEW 1: HOME / MODE SELECT
+         ========================================================= -->
+    <section id="view-home" class="space-y-8">
+      <div class="text-center space-y-3 pt-2">
+        <div class="inline-flex items-center gap-2 rounded-full border border-yellow-400/40 bg-yellow-400/10 px-4 py-1 text-xs sm:text-sm font-extrabold text-yellow-300">
+          <span>📺 テレビを親機にして みんなでダッシュ！</span>
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white">
+          おうちのモノを<span class="bg-gradient-to-r from-yellow-300 via-orange-400 to-rose-400 bg-clip-text text-transparent"> いちばん早く </span>撮ろう！
+        </h1>
+        <p class="mx-auto max-w-2xl text-sm sm:text-base font-medium text-slate-300">
+          テレビに出たお題（いろ・かたち・モノ・もじ）を家じゅうから探して、スマホのカメラでパシャッ！<br class="hidden sm:inline" />
+          2人以上のパーティ対戦も、1人のタイムアタックもすぐに遊べます。
+        </p>
+      </div>
+
+      <!-- 3 Mode Cards -->
+      <div class="grid gap-5 md:grid-cols-3">
+        <!-- TV Host -->
+        <button id="btn-start-tv" class="btn-pop studio-card tv-glow group flex flex-col items-start justify-between rounded-3xl p-6 text-left">
+          <div class="w-full">
+            <div class="mb-4 flex items-center justify-between">
+              <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-yellow-400 to-amber-500 text-3xl shadow-lg">📺</span>
+              <span class="rounded-full bg-yellow-400/20 px-3 py-1 text-xs font-extrabold text-yellow-300">親機・2人〜8人</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black text-white group-hover:text-yellow-300">テレビ（親機）ではじめる</h2>
+            <p class="mt-2 text-sm text-slate-300 leading-relaxed">
+              テレビやパソコンの画面にお題とQRコードを表示します。みんなのスマホ写真が一気にテレビに集まります！
+            </p>
+          </div>
+          <div class="mt-5 flex w-full items-center justify-between rounded-2xl bg-yellow-400 px-4 py-3 text-sm font-black text-slate-950">
+            <span>ルームをつくる</span>
+            <span>→</span>
+          </div>
+        </button>
+
+        <!-- Phone Player -->
+        <button id="btn-start-phone" class="btn-pop studio-card group flex flex-col items-start justify-between rounded-3xl p-6 text-left hover:border-sky-400/60">
+          <div class="w-full">
+            <div class="mb-4 flex items-center justify-between">
+              <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 text-3xl shadow-lg">📱</span>
+              <span class="rounded-full bg-sky-400/20 px-3 py-1 text-xs font-extrabold text-sky-300">子機・カメラ参加</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black text-white group-hover:text-sky-300">スマホ（子機）で参加する</h2>
+            <p class="mt-2 text-sm text-slate-300 leading-relaxed">
+              テレビに表示された4ケタのルーム番号を入力（またはQR読取）して参加！カメラで撮って送信します。
+            </p>
+          </div>
+          <div class="mt-5 flex w-full items-center justify-between rounded-2xl bg-sky-500 px-4 py-3 text-sm font-black text-white">
+            <span>ルームに入る</span>
+            <span>→</span>
+          </div>
+        </button>
+
+        <!-- Solo Time Attack -->
+        <button id="btn-start-solo" class="btn-pop studio-card group flex flex-col items-start justify-between rounded-3xl p-6 text-left hover:border-emerald-400/60">
+          <div class="w-full">
+            <div class="mb-4 flex items-center justify-between">
+              <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-3xl shadow-lg">⏱️</span>
+              <span class="rounded-full bg-emerald-400/20 px-3 py-1 text-xs font-extrabold text-emerald-300">1人プレイ</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black text-white group-hover:text-emerald-300">ひとりでタイムアタック</h2>
+            <p class="mt-2 text-sm text-slate-300 leading-relaxed">
+              スマホやPC1台ですぐ遊べる！次々に出るお題をクリアして、自己ベストタイムとSランクを目指そう！
+            </p>
+          </div>
+          <div class="mt-5 flex w-full items-center justify-between rounded-2xl bg-emerald-500 px-4 py-3 text-sm font-black text-slate-950">
+            <span>タイムアタックへ</span>
+            <span>→</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- How to Play Strip -->
+      <div class="studio-card rounded-3xl p-5 sm:p-6">
+        <div class="mb-4 flex items-center justify-between">
+          <h3 class="text-sm sm:text-base font-black text-yellow-300">✨ あそびかた（3ステップ）</h3>
+          <span class="text-xs font-bold text-slate-400">GitHub Pages等で公開するとスマホと自動連携</span>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-3 text-sm">
+          <div class="rounded-2xl bg-slate-900/70 p-4 border border-slate-800">
+            <div class="text-lg font-black text-yellow-400">1. つなぐ</div>
+            <p class="mt-1 text-slate-300">テレビでルームを作り、スマホでQRコードを読み取るか4ケタ番号を入力！（テスト参加機能で1台でも確認OK）</p>
+          </div>
+          <div class="rounded-2xl bg-slate-900/70 p-4 border border-slate-800">
+            <div class="text-lg font-black text-sky-400">2. さがして撮る</div>
+            <p class="mt-1 text-slate-300">色・形・モノ・文字などのお題が出たら家の中へダッシュ！見つけたらカメラでパシャッと送信。</p>
+          </div>
+          <div class="rounded-2xl bg-slate-900/70 p-4 border border-slate-800">
+            <div class="text-lg font-black text-emerald-400">3. テレビで判定！</div>
+            <p class="mt-1 text-slate-300">撮った写真が速い順にテレビに大集合！みんなで見てOKならポイント獲得！</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 2: TV HOST MODE
+         ========================================================= -->
+    <section id="view-tv" class="hidden space-y-6">
+
+      <!-- TV Subview A: Lobby & Settings -->
+      <div id="tv-lobby" class="grid gap-6 lg:grid-cols-12">
+        <!-- Left: Room Code, QR & Players -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="studio-card tv-glow rounded-3xl p-6 text-center space-y-4">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span class="rounded-full bg-yellow-400/20 px-3 py-1 text-yellow-300">📺 テレビ親機</span>
+              <span id="tv-conn-status" class="flex items-center gap-1.5 text-emerald-400">
+                <span class="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                接続じゅんび中...
+              </span>
+            </div>
+
+            <div>
+              <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">ルーム番号（4ケタ）</div>
+              <div id="tv-room-code" class="mt-1 text-5xl sm:text-6xl font-black tracking-[0.2em] text-yellow-300 font-mono">----</div>
+            </div>
+
+            <!-- QR Code Container -->
+            <div class="mx-auto inline-block rounded-2xl bg-white p-3 shadow-inner">
+              <div id="tv-qr-box" class="flex h-40 w-40 items-center justify-center text-xs text-slate-500">QR作成中...</div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-2">
+              <button id="btn-copy-invite" class="btn-pop rounded-xl border border-slate-600 bg-slate-800 px-3.5 py-2 text-xs font-bold text-slate-200 hover:border-sky-400">
+                🔗 招待URLをコピー
+              </button>
+              <button id="btn-add-bot" class="btn-pop rounded-xl border border-indigo-400/50 bg-indigo-500/20 px-3.5 py-2 text-xs font-bold text-indigo-200 hover:bg-indigo-500/30">
+                🤖 テスト参加者を追加
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              同じWi-Fiやスマホ回線からQRまたは番号で参加できます。<br/>
+              ※画面1台で動作確認したい時は「🤖 テスト参加者を追加」を押してください。
+            </p>
+          </div>
+
+          <!-- Joined Players List -->
+          <div class="studio-card rounded-3xl p-5">
+            <div class="mb-3 flex items-center justify-between">
+              <h3 class="text-base font-black text-white">👥 さんかメンバー</h3>
+              <span id="tv-player-count" class="rounded-full bg-sky-500/20 px-3 py-0.5 text-xs font-extrabold text-sky-300">0人</span>
+            </div>
+            <div id="tv-player-list" class="space-y-2 min-h-[76px]">
+              <div class="rounded-2xl border border-dashed border-slate-700 p-4 text-center text-xs font-bold text-slate-400">
+                スマホからの参加を待っています...<br/>（「🤖 テスト参加者を追加」でもすぐ遊べます）
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Game Settings -->
+        <div class="lg:col-span-7">
+          <div class="studio-card rounded-3xl p-6 space-y-6">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+              <h2 class="text-xl sm:text-2xl font-black text-white">⚙️ ゲーム設定</h2>
+              <span class="text-xs font-bold text-slate-400">すきなルールをえらぼう</span>
+            </div>
+
+            <!-- Prompt Mode (Auto vs Player Turn) -->
+            <div class="space-y-2.5">
+              <label class="block text-sm font-extrabold text-slate-200">🎲 お題のだしかた</label>
+              <div id="tv-prompt-mode-group" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button data-val="auto" class="opt-pill active btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 px-4 py-3 text-left">
+                  <div class="text-sm font-black">🤖 テレビがおまかせ出題</div>
+                  <div class="text-[11px] opacity-85">選んだカテゴリから自動でお題を表示</div>
+                </button>
+                <button data-val="player_turn" class="opt-pill btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 px-4 py-3 text-left">
+                  <div class="text-sm font-black">🎤 子機がじゅんばんに出題</div>
+                  <div class="text-[11px] opacity-85">スマホを持った人が交代でお題を出す！</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Round Count -->
+            <div class="space-y-2.5">
+              <label class="block text-sm font-extrabold text-slate-200">🏁 ラウンド数</label>
+              <div id="tv-rounds-group" class="grid grid-cols-4 gap-2.5">
+                <button data-val="3" class="opt-pill btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 py-3 text-sm font-black text-slate-200">3回</button>
+                <button data-val="5" class="opt-pill active btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 py-3 text-sm font-black text-slate-200">5回</button>
+                <button data-val="7" class="opt-pill btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 py-3 text-sm font-black text-slate-200">7回</button>
+                <button data-val="10" class="opt-pill btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 py-3 text-sm font-black text-slate-200">10回</button>
+              </div>
+            </div>
+
+            <!-- Categories (Multi-select) -->
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label class="text-sm font-extrabold text-slate-200">🎯 お題のしゅるい（複数えらべます）</label>
+                <button id="btn-tv-select-all-cats" class="text-xs font-bold text-yellow-300 hover:underline">ぜんぶ選ぶ</button>
+              </div>
+              <div id="tv-cats-group" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <button data-cat="color" class="cat-pill active btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 px-3 py-3 text-sm font-black">🎨 いろ</button>
+                <button data-cat="shape" class="cat-pill active btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 px-3 py-3 text-sm font-black">🔷 かたち</button>
+                <button data-cat="object" class="cat-pill active btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 px-3 py-3 text-sm font-black">🏠 モノ</button>
+                <button data-cat="text" class="cat-pill active btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 px-3 py-3 text-sm font-black">🔤 もじ・すうじ</button>
+                <button data-cat="mission" class="cat-pill btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 px-3 py-3 text-sm font-black col-span-2 sm:col-span-2">✨ おもしろミッション</button>
+              </div>
+            </div>
+
+            <!-- Time Limit -->
+            <div class="space-y-2.5">
+              <label class="block text-sm font-extrabold text-slate-200">⏳ 1ラウンドの制限時間</label>
+              <div id="tv-timer-group" class="grid grid-cols-4 gap-2.5">
+                <button data-val="30" class="opt-pill btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 py-2.5 text-sm font-black text-slate-200">30秒</button>
+                <button data-val="45" class="opt-pill active btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 py-2.5 text-sm font-black text-slate-200">45秒</button>
+                <button data-val="60" class="opt-pill btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 py-2.5 text-sm font-black text-slate-200">60秒</button>
+                <button data-val="0" class="opt-pill btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 py-2.5 text-sm font-black text-slate-200">なし</button>
+              </div>
+            </div>
+
+            <!-- Scoring Rule -->
+            <div class="space-y-2.5">
+              <label class="block text-sm font-extrabold text-slate-200">🏆 ポイントルール</label>
+              <div id="tv-scoring-group" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button data-val="ranked" class="opt-pill active btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 px-4 py-3 text-left">
+                  <div class="text-sm font-black">🥇 はやさ順ポイント</div>
+                  <div class="text-[11px] opacity-85">1位 3pt / 2位 2pt / 3位以降 1pt</div>
+                </button>
+                <button data-val="winner_only" class="opt-pill btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 px-4 py-3 text-left">
+                  <div class="text-sm font-black">⚡ 1番はやい人だけ！</div>
+                  <div class="text-[11px] opacity-85">最速でOKだった1人だけに 1pt</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Start Button -->
+            <div class="pt-2">
+              <button id="btn-tv-start-game" disabled class="btn-pop w-full rounded-2xl bg-gradient-to-r from-yellow-400 via-amber-400 to-orange-500 py-4 text-lg sm:text-xl font-black text-slate-950 shadow-xl">
+                🚀 ゲームスタート！
+              </button>
+              <p id="tv-start-hint" class="mt-2 text-center text-xs font-bold text-amber-300">
+                ※ 1人以上参加するとスタートできます
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TV Subview A2: Waiting for Player Setter Prompt -->
+      <div id="tv-waiting-prompt" class="hidden space-y-6">
+        <div class="studio-card tv-glow rounded-[2rem] p-8 sm:p-12 text-center space-y-6">
+          <div id="tv-waiting-round-badge" class="inline-block rounded-full bg-violet-500/25 border border-violet-400/50 px-5 py-1.5 text-sm sm:text-base font-black text-violet-200">
+            ROUND 1 / 5 ・ 🎤 じゅんばん出題
+          </div>
+          <div id="tv-setter-avatar" class="mx-auto flex h-28 w-28 sm:h-32 sm:w-32 items-center justify-center rounded-3xl bg-gradient-to-br from-violet-500 to-fuchsia-600 text-6xl sm:text-7xl shadow-2xl border-4 border-white/20 animate-bounce">
+            🐶
+          </div>
+          <div>
+            <div class="text-sm sm:text-base font-extrabold text-slate-300">こんかいのお題マスター</div>
+            <h2 id="tv-setter-name" class="mt-1 text-3xl sm:text-5xl font-black text-yellow-300">プレイヤー</h2>
+          </div>
+          <p class="mx-auto max-w-xl text-base sm:text-xl font-bold text-white">
+            📱 スマホでお題を入力してね！<br/>
+            <span class="text-sm text-slate-400">ほかの人は じゅんびして待っていよう！</span>
+          </p>
+          <div class="pt-2">
+            <button id="btn-tv-fallback-prompt" class="btn-pop rounded-2xl border border-slate-600 bg-slate-800/90 px-5 py-3 text-xs sm:text-sm font-bold text-slate-200 hover:border-yellow-400">
+              🎲 テレビが代わりにお題をだす
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TV Subview B: Active Round -->
+      <div id="tv-playing" class="hidden space-y-6">
+        <!-- Top Status Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="tv-round-badge" class="rounded-2xl bg-yellow-400 px-4 py-2 text-base sm:text-lg font-black text-slate-950">ROUND 1 / 5</span>
+            <span id="tv-cat-badge" class="rounded-2xl border border-sky-400/40 bg-sky-500/20 px-4 py-2 text-sm sm:text-base font-extrabold text-sky-200">🎨 いろ</span>
+            <span id="tv-setter-badge" class="hidden rounded-2xl border border-violet-400/50 bg-violet-500/25 px-3.5 py-2 text-xs sm:text-sm font-black text-violet-200">🎤 出題：プレイヤー</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-900/90 px-4 py-2">
+              <span class="text-lg">⏱️</span>
+              <span id="tv-timer-display" class="font-mono text-2xl sm:text-3xl font-black text-yellow-300">45.0</span>
+            </div>
+            <button id="btn-tv-skip-prompt" class="btn-pop rounded-xl border border-slate-600 bg-slate-800 px-3.5 py-2.5 text-xs font-bold text-slate-200 hover:border-yellow-400">
+              🔀 お題かえる
+            </button>
+            <button id="btn-tv-finish-round" class="btn-pop rounded-xl bg-emerald-500 px-4 py-2.5 text-xs sm:text-sm font-black text-slate-950">
+              ✅ 判定へすすむ
+            </button>
+          </div>
+        </div>
+
+        <!-- Giant TV Prompt Stage -->
+        <div class="studio-card tv-glow rounded-[2rem] p-8 sm:p-12 text-center relative overflow-hidden">
+          <div class="text-sm sm:text-base font-extrabold text-slate-400 mb-3">おうちの中から これをさがして 撮ろう！</div>
+          <div id="tv-prompt-visual" class="mx-auto mb-5 flex h-28 w-28 sm:h-36 sm:w-36 items-center justify-center rounded-3xl text-6xl sm:text-7xl shadow-2xl border-4 border-white/20"></div>
+          <div id="tv-prompt-text" class="text-4xl sm:text-6xl font-black tracking-tight text-white leading-tight"></div>
+          <div id="tv-prompt-hint" class="mt-3 text-base sm:text-xl font-bold text-yellow-300/90"></div>
+        </div>
+
+        <!-- Live Player Progress Strip -->
+        <div class="studio-card rounded-3xl p-5">
+          <div class="mb-3 flex items-center justify-between">
+            <h3 class="text-sm sm:text-base font-black text-slate-200">📡 みんなの撮影じょうきょう</h3>
+            <span id="tv-submitted-counter" class="text-xs sm:text-sm font-black text-emerald-400">0 / 0 人 撮影ずみ</span>
+          </div>
+          <div id="tv-live-players" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- TV Subview C: Round Review & Judging -->
+      <div id="tv-review" class="hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-extrabold text-yellow-300" id="tv-review-round-meta">ROUND 1 けっか・はんてい</div>
+            <h2 class="text-2xl sm:text-3xl font-black text-white">お題：「<span id="tv-review-prompt-name" class="text-yellow-300"></span>」</h2>
+          </div>
+          <button id="btn-tv-next-round" class="btn-pop rounded-2xl bg-gradient-to-r from-yellow-400 to-orange-500 px-6 py-3.5 text-base sm:text-lg font-black text-slate-950 shadow-xl">
+            ポイントを確定して次へ →
+          </button>
+        </div>
+
+        <div class="rounded-2xl border border-sky-400/30 bg-sky-500/10 px-4 py-3 text-xs sm:text-sm font-bold text-sky-200">
+          💡 速い順に並んでいます！お題とちがう写真があればカードをタップして「❌ NG」にできます（自動再計算）。
+        </div>
+
+        <div id="tv-review-gallery" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
+
+        <!-- Current Standings Mini Bar -->
+        <div class="studio-card rounded-3xl p-5">
+          <h3 class="mb-3 text-sm font-black text-slate-300">📊 げんざいの合計ポイント（予定）</h3>
+          <div id="tv-review-standings" class="flex flex-wrap gap-3"></div>
+        </div>
+      </div>
+
+      <!-- TV Subview D: Final Results -->
+      <div id="tv-final" class="hidden space-y-6">
+        <div class="studio-card tv-glow rounded-[2rem] p-8 text-center space-y-5">
+          <div class="text-sm font-extrabold text-yellow-300 tracking-widest">🎉 FINAL RESULTS 🎉</div>
+          <h2 class="text-3xl sm:text-5xl font-black text-white">けっかはっぴょう！</h2>
+          <div id="tv-podium" class="mx-auto grid max-w-3xl gap-4 sm:grid-cols-3 items-end pt-4"></div>
+          <div id="tv-other-ranks" class="mx-auto max-w-2xl space-y-2 pt-2"></div>
+
+          <div class="flex flex-wrap justify-center gap-3 pt-4">
+            <button id="btn-tv-play-again" class="btn-pop rounded-2xl bg-gradient-to-r from-yellow-400 to-orange-500 px-7 py-3.5 text-base font-black text-slate-950 shadow-lg">
+              🔁 おなじメンバーでもう1回！
+            </button>
+            <button id="btn-tv-back-lobby" class="btn-pop rounded-2xl border border-slate-600 bg-slate-800 px-6 py-3.5 text-base font-black text-white">
+              ⚙️ 設定をかえる
+            </button>
+          </div>
+        </div>
+
+        <!-- Best Shots Gallery -->
+        <div class="studio-card rounded-3xl p-6 space-y-4">
+          <h3 class="text-lg font-black text-yellow-300">📸 こんかいの 1位ベストショット集</h3>
+          <div id="tv-best-shots" class="grid gap-4 grid-cols-2 sm:grid-cols-3 md:grid-cols-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 3: SMARTPHONE CLIENT MODE
+         ========================================================= -->
+    <section id="view-phone" class="hidden mx-auto max-w-md space-y-5">
+
+      <!-- Phone Subview A: Join Form -->
+      <div id="phone-join" class="studio-card rounded-3xl p-6 space-y-5">
+        <div class="text-center">
+          <div class="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 text-3xl shadow-lg">📱</div>
+          <h2 class="text-2xl font-black text-white">テレビに参加する</h2>
+          <p class="mt-1 text-xs font-bold text-slate-400">テレビの4ケタ番号と なまえを入れてね</p>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label for="phone-room-input" class="mb-1.5 block text-xs font-extrabold text-slate-300">📺 ルーム番号（4ケタ）</label>
+            <input id="phone-room-input" type="tel" inputmode="numeric" maxlength="4" placeholder="1234"
+              class="w-full rounded-2xl border-2 border-slate-700 bg-slate-900 px-4 py-3.5 text-center font-mono text-3xl font-black tracking-[0.35em] text-yellow-300 focus:border-sky-400 focus:outline-none" />
+          </div>
+
+          <div>
+            <label for="phone-name-input" class="mb-1.5 block text-xs font-extrabold text-slate-300">🏷️ なまえ</label>
+            <input id="phone-name-input" type="text" maxlength="10" placeholder="じゅん / ゆい / パパ など"
+              class="w-full rounded-2xl border-2 border-slate-700 bg-slate-900 px-4 py-3 text-base font-bold text-white focus:border-sky-400 focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="mb-1.5 block text-xs font-extrabold text-slate-300">🐾 アイコン</label>
+            <div id="phone-avatar-picker" class="grid grid-cols-6 gap-2">
+              <button data-avatar="🐶" class="avatar-btn active rounded-xl border-2 border-yellow-400 bg-yellow-400/20 py-2 text-2xl">🐶</button>
+              <button data-avatar="🐱" class="avatar-btn rounded-xl border-2 border-slate-700 bg-slate-900 py-2 text-2xl">🐱</button>
+              <button data-avatar="🐰" class="avatar-btn rounded-xl border-2 border-slate-700 bg-slate-900 py-2 text-2xl">🐰</button>
+              <button data-avatar="🦊" class="avatar-btn rounded-xl border-2 border-slate-700 bg-slate-900 py-2 text-2xl">🦊</button>
+              <button data-avatar="🐼" class="avatar-btn rounded-xl border-2 border-slate-700 bg-slate-900 py-2 text-2xl">🐼</button>
+              <button data-avatar="🦁" class="avatar-btn rounded-xl border-2 border-slate-700 bg-slate-900 py-2 text-2xl">🦁</button>
+              <button data-avatar="🐸" class="avatar-btn rounded-xl border-2 border-slate-700 bg-slate-900 py-2 text-2xl">🐸</button>
+              <button data-avatar="🦄" class="avatar-btn rounded-xl border-2 border-slate-700 bg-slate-900 py-2 text-2xl">🦄</button>
+              <button data-avatar="🦖" class="avatar-btn rounded-xl border-2 border-slate-700 bg-slate-900 py-2 text-2xl">🦖</button>
+              <button data-avatar="🚀" class="avatar-btn rounded-xl border-2 border-slate-700 bg-slate-900 py-2 text-2xl">🚀</button>
+              <button data-avatar="⭐" class="avatar-btn rounded-xl border-2 border-slate-700 bg-slate-900 py-2 text-2xl">⭐</button>
+              <button data-avatar="🍓" class="avatar-btn rounded-xl border-2 border-slate-700 bg-slate-900 py-2 text-2xl">🍓</button>
+            </div>
+          </div>
+
+          <button id="btn-phone-connect" class="btn-pop w-full rounded-2xl bg-gradient-to-r from-sky-400 to-blue-600 py-4 text-lg font-black text-white shadow-lg">
+            📡 テレビにつなぐ！
+          </button>
+          <div id="phone-join-status" class="text-center text-xs font-bold text-slate-400 min-h-[1.25rem]"></div>
+        </div>
+      </div>
+
+      <!-- Phone Subview B: Waiting Lobby -->
+      <div id="phone-lobby" class="hidden studio-card rounded-3xl p-7 text-center space-y-5">
+        <div class="inline-flex items-center gap-2 rounded-full bg-emerald-500/20 border border-emerald-400/40 px-4 py-1 text-xs font-extrabold text-emerald-300">
+          <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          テレビと接続ずみ！
+        </div>
+        <div id="phone-me-avatar" class="text-6xl">🐶</div>
+        <div>
+          <div id="phone-me-name" class="text-2xl font-black text-white">プレイヤー</div>
+          <div id="phone-me-score" class="mt-1 text-sm font-bold text-yellow-300">げんざい 0 pt</div>
+        </div>
+        <div class="rounded-2xl bg-slate-900/80 p-4 text-sm font-bold text-slate-300">
+          📺 テレビの画面でゲームがはじまるのを待っています...
+        </div>
+      </div>
+
+      <!-- Phone Subview C: Camera Hunt -->
+      <div id="phone-playing" class="hidden space-y-4">
+        <!-- Prompt Mini Banner -->
+        <div class="studio-card tv-glow rounded-3xl p-4 flex items-center gap-3.5">
+          <div id="phone-prompt-visual" class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl text-3xl border-2 border-white/20"></div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between text-[11px] font-extrabold text-yellow-300">
+              <span id="phone-round-label">ROUND 1</span>
+              <span id="phone-timer-label" class="font-mono text-sm">45.0秒</span>
+            </div>
+            <div id="phone-prompt-text" class="text-xl font-black text-white leading-snug truncate">お題</div>
+            <div id="phone-prompt-hint" class="text-xs font-bold text-slate-300 truncate"></div>
+          </div>
+        </div>
+
+        <!-- Camera Box -->
+        <div id="phone-camera-stage" class="studio-card rounded-3xl p-3 space-y-3">
+          <div class="relative overflow-hidden rounded-2xl bg-slate-950 aspect-[4/3] flex items-center justify-center">
+            <video id="phone-video" autoplay playsinline muted class="h-full w-full object-cover hidden"></video>
+            <div id="phone-cam-fallback-msg" class="p-6 text-center space-y-2">
+              <div class="text-4xl">📷</div>
+              <div class="text-sm font-bold text-slate-300">下のボタンからカメラを起動して撮ってね！</div>
+            </div>
+          </div>
+
+          <!-- Big Shutter Button (when live camera active) -->
+          <button id="btn-phone-shutter" class="hidden btn-pop w-full rounded-2xl bg-gradient-to-r from-yellow-400 via-amber-400 to-orange-500 py-4 text-xl font-black text-slate-950 shadow-xl">
+            📸 パシャッと撮って送信！
+          </button>
+
+          <!-- Standard File Input Camera Fallback (always available!) -->
+          <label class="btn-pop flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-sky-400/60 bg-sky-500/20 py-3.5 text-sm font-black text-sky-200 hover:bg-sky-500/30">
+            <span>📱 カメラ / 写真から選んで送信</span>
+            <input id="phone-file-input" type="file" accept="image/*" capture="environment" class="hidden" />
+          </label>
+
+          <button id="btn-phone-demo-shot" class="btn-pop w-full rounded-xl border border-slate-700 bg-slate-900 py-2 text-xs font-bold text-slate-400 hover:text-slate-200">
+            🎨 カメラなしでテスト写真を送信
+          </button>
+        </div>
+
+        <!-- Submitted State -->
+        <div id="phone-submitted-card" class="hidden studio-card rounded-3xl p-6 text-center space-y-4 animate-pop">
+          <div class="text-4xl">🎉</div>
+          <div class="text-xl font-black text-emerald-400">送信かんりょう！</div>
+          <div id="phone-submitted-time" class="font-mono text-2xl font-black text-yellow-300">0.0秒</div>
+          <img id="phone-submitted-preview" alt="送信した写真" class="mx-auto max-h-56 rounded-2xl border-2 border-emerald-400/50 object-cover shadow-lg" />
+          <p class="text-xs font-bold text-slate-300">📺 テレビの判定画面を見てね！</p>
+        </div>
+      </div>
+
+      <!-- Phone Subview E: Prompt Master Entry -->
+      <div id="phone-prompt-entry" class="hidden studio-card tv-glow rounded-3xl p-6 space-y-5 animate-pop">
+        <div class="text-center space-y-1.5">
+          <div id="phone-setter-round" class="inline-block rounded-full bg-violet-500/25 border border-violet-400/50 px-3.5 py-1 text-xs font-black text-violet-200">ROUND 1</div>
+          <div class="text-4xl">🎤</div>
+          <h2 class="text-2xl font-black text-yellow-300">あなたが出題者！</h2>
+          <p class="text-xs font-bold text-slate-300">みんなに探してほしいお題を入力するか、下の候補から選んでね</p>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label for="phone-custom-prompt-input" class="mb-1 block text-xs font-extrabold text-slate-300">🎯 お題（ひらがな・漢字OK）</label>
+            <input id="phone-custom-prompt-input" type="text" maxlength="24" placeholder="例：おうちで一番ながいもの！"
+              class="w-full rounded-2xl border-2 border-violet-400/60 bg-slate-900 px-4 py-3 text-base font-black text-white focus:border-yellow-400 focus:outline-none" />
+          </div>
+          <div>
+            <label for="phone-custom-hint-input" class="mb-1 block text-xs font-extrabold text-slate-400">💡 ヒント（なくてもOK）</label>
+            <input id="phone-custom-hint-input" type="text" maxlength="30" placeholder="例：リビングにあるかも？"
+              class="w-full rounded-2xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-bold text-slate-200 focus:border-sky-400 focus:outline-none" />
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-300">✨ ワンタップ候補</span>
+              <button id="btn-phone-refresh-suggestions" type="button" class="text-xs font-bold text-sky-300 hover:underline">🔄 ほかの候補</button>
+            </div>
+            <div id="phone-prompt-suggestions" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <button id="btn-phone-submit-prompt" class="btn-pop w-full rounded-2xl bg-gradient-to-r from-yellow-400 via-amber-400 to-orange-500 py-4 text-lg font-black text-slate-950 shadow-xl">
+            📢 このお題でスタート！
+          </button>
+        </div>
+      </div>
+
+      <!-- Phone Subview D: Round/Final Status -->
+      <div id="phone-status-screen" class="hidden studio-card rounded-3xl p-7 text-center space-y-4">
+        <div id="phone-status-icon" class="text-6xl">🏆</div>
+        <h3 id="phone-status-title" class="text-2xl font-black text-white">けっか発表</h3>
+        <p id="phone-status-desc" class="text-sm font-bold text-slate-300"></p>
+        <div id="phone-status-points" class="inline-block rounded-2xl bg-yellow-400/20 border border-yellow-400/50 px-5 py-2.5 text-xl font-black text-yellow-300"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 4: SOLO TIME ATTACK MODE
+         ========================================================= -->
+    <section id="view-solo" class="hidden mx-auto max-w-2xl space-y-6">
+
+      <!-- Solo Subview A: Setup -->
+      <div id="solo-setup" class="studio-card rounded-3xl p-6 space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+          <div class="flex items-center gap-3">
+            <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-2xl shadow-lg">⏱️</span>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-black text-white">ひとりタイムアタック</h2>
+              <p class="text-xs font-bold text-slate-400">ぜんぶのお題を どれだけ速く撮れるかな？</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-[11px] font-bold text-slate-400">自己ベスト</div>
+            <div id="solo-best-badge" class="font-mono text-base font-black text-yellow-300">--.-秒</div>
+          </div>
+        </div>
+
+        <!-- Solo Round Count -->
+        <div class="space-y-2.5">
+          <label class="block text-sm font-extrabold text-slate-200">🏁 ラウンド数</label>
+          <div id="solo-rounds-group" class="grid grid-cols-4 gap-2.5">
+            <button data-val="3" class="opt-pill btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 py-3 text-sm font-black text-slate-200">3問</button>
+            <button data-val="5" class="opt-pill active btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 py-3 text-sm font-black text-slate-200">5問</button>
+            <button data-val="7" class="opt-pill btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 py-3 text-sm font-black text-slate-200">7問</button>
+            <button data-val="10" class="opt-pill btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 py-3 text-sm font-black text-slate-200">10問</button>
+          </div>
+        </div>
+
+        <!-- Solo Categories -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-sm font-extrabold text-slate-200">🎯 お題のしゅるい</label>
+            <button id="btn-solo-select-all-cats" class="text-xs font-bold text-yellow-300 hover:underline">ぜんぶ選ぶ</button>
+          </div>
+          <div id="solo-cats-group" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <button data-cat="color" class="cat-pill active btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 px-3 py-3 text-sm font-black">🎨 いろ</button>
+            <button data-cat="shape" class="cat-pill active btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 px-3 py-3 text-sm font-black">🔷 かたち</button>
+            <button data-cat="object" class="cat-pill active btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 px-3 py-3 text-sm font-black">🏠 モノ</button>
+            <button data-cat="text" class="cat-pill active btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 px-3 py-3 text-sm font-black">🔤 もじ・すうじ</button>
+            <button data-cat="mission" class="cat-pill btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 px-3 py-3 text-sm font-black col-span-2 sm:col-span-2">✨ おもしろミッション</button>
+          </div>
+        </div>
+
+        <button id="btn-solo-start" class="btn-pop w-full rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 py-4 text-lg font-black text-slate-950 shadow-xl">
+          🚀 タイムアタック スタート！
+        </button>
+      </div>
+
+      <!-- Solo Subview B: Active Time Attack -->
+      <div id="solo-playing" class="hidden space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <span id="solo-progress-badge" class="rounded-2xl bg-emerald-400 px-4 py-1.5 text-sm font-black text-slate-950">1 / 5 問目</span>
+          <div class="flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-900 px-4 py-1.5">
+            <span>⏱️</span>
+            <span id="solo-stopwatch" class="font-mono text-2xl font-black text-yellow-300">00.0</span>
+            <span class="text-xs font-bold text-slate-400">秒</span>
+          </div>
+        </div>
+
+        <!-- Solo Prompt Card -->
+        <div class="studio-card tv-glow rounded-3xl p-5 flex items-center gap-4">
+          <div id="solo-prompt-visual" class="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl text-4xl border-2 border-white/20 shadow-lg"></div>
+          <div class="min-w-0 flex-1">
+            <div id="solo-prompt-cat" class="text-xs font-extrabold text-yellow-300">🎨 いろ</div>
+            <div id="solo-prompt-text" class="text-2xl sm:text-3xl font-black text-white leading-tight"></div>
+            <div id="solo-prompt-hint" class="mt-0.5 text-xs sm:text-sm font-bold text-slate-300"></div>
+          </div>
+        </div>
+
+        <!-- Solo Camera Box -->
+        <div class="studio-card rounded-3xl p-4 space-y-3">
+          <div class="relative overflow-hidden rounded-2xl bg-slate-950 aspect-[4/3] flex items-center justify-center">
+            <video id="solo-video" autoplay playsinline muted class="h-full w-full object-cover hidden"></video>
+            <div id="solo-cam-fallback-msg" class="p-6 text-center space-y-2">
+              <div class="text-4xl">📷</div>
+              <div class="text-sm font-bold text-slate-300">カメラを使うか、写真を選んでクリアしよう！</div>
+            </div>
+          </div>
+
+          <button id="btn-solo-shutter" class="hidden btn-pop w-full rounded-2xl bg-gradient-to-r from-yellow-400 via-amber-400 to-orange-500 py-4 text-xl font-black text-slate-950 shadow-xl">
+            📸 パシャッと撮る！
+          </button>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="btn-pop flex cursor-pointer items-center justify-center gap-1.5 rounded-2xl border-2 border-sky-400/60 bg-sky-500/20 py-3 text-xs sm:text-sm font-black text-sky-200">
+              <span>📱 カメラ / アルバム</span>
+              <input id="solo-file-input" type="file" accept="image/*" capture="environment" class="hidden" />
+            </label>
+            <button id="btn-solo-skip" class="btn-pop rounded-2xl border border-rose-400/50 bg-rose-500/15 py-3 text-xs sm:text-sm font-black text-rose-200">
+              ⏭️ パス（+10秒）
+            </button>
+          </div>
+
+          <button id="btn-solo-demo-shot" class="btn-pop w-full rounded-xl border border-slate-700 bg-slate-900 py-2 text-xs font-bold text-slate-400 hover:text-slate-200">
+            🎨 カメラなしでテスト撮影（動作確認用）
+          </button>
+        </div>
+      </div>
+
+      <!-- Solo Subview C: Result -->
+      <div id="solo-result" class="hidden space-y-5">
+        <div class="studio-card tv-glow rounded-3xl p-7 text-center space-y-4">
+          <div id="solo-new-record" class="hidden inline-block rounded-full bg-yellow-400 px-4 py-1 text-xs font-black text-slate-950 animate-bounce">
+            👑 NEW RECORD!! 自己ベスト更新！
+          </div>
+          <div id="solo-rank-badge" class="text-6xl font-black">🌟</div>
+          <h2 id="solo-rank-title" class="text-2xl sm:text-3xl font-black text-white">Sランク！おうち探検マスター！</h2>
+
+          <div class="grid grid-cols-2 gap-3 max-w-sm mx-auto pt-2">
+            <div class="rounded-2xl bg-slate-900/90 p-3.5 border border-slate-800">
+              <div class="text-xs font-bold text-slate-400">合計タイム</div>
+              <div id="solo-final-total" class="font-mono text-2xl font-black text-yellow-300">00.0秒</div>
+            </div>
+            <div class="rounded-2xl bg-slate-900/90 p-3.5 border border-slate-800">
+              <div class="text-xs font-bold text-slate-400">1問あたり平均</div>
+              <div id="solo-final-avg" class="font-mono text-2xl font-black text-emerald-300">0.0秒</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-3 pt-3">
+            <button id="btn-solo-retry" class="btn-pop rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 px-6 py-3 text-base font-black text-slate-950 shadow-lg">
+              🔁 もういちど挑戦！
+            </button>
+            <button id="btn-solo-change-settings" class="btn-pop rounded-2xl border border-slate-600 bg-slate-800 px-5 py-3 text-base font-black text-white">
+              ⚙️ 設定をかえる
+            </button>
+          </div>
+        </div>
+
+        <div class="studio-card rounded-3xl p-5 space-y-3">
+          <h3 class="text-base font-black text-yellow-300">📸 とった写真アルバム</h3>
+          <div id="solo-result-gallery" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Hidden Canvas for Image Compression -->
+  <canvas id="compress-canvas" class="hidden"></canvas>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      // 1. PROMPT DATABASE (色・形・具体的なモノ・文字・ミッション)
+      // ============================================================
+      const CATEGORIES = {
+        color: { label: '🎨 いろ', badgeBg: 'bg-rose-500/20 text-rose-200 border-rose-400/40' },
+        shape: { label: '🔷 かたち', badgeBg: 'bg-sky-500/20 text-sky-200 border-sky-400/40' },
+        object: { label: '🏠 モノ', badgeBg: 'bg-amber-500/20 text-amber-200 border-amber-400/40' },
+        text: { label: '🔤 もじ・すうじ', badgeBg: 'bg-violet-500/20 text-violet-200 border-violet-400/40' },
+        mission: { label: '✨ ミッション', badgeBg: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40' }
+      };
+
+      const PROMPTS = [
+        // 🎨 いろ (Color)
+        { cat: 'color', text: 'あかい もの', hint: 'まっかなモノ・赤が入ったモノ', bg: '#ef4444', icon: '🔴' },
+        { cat: 'color', text: 'あおい もの', hint: 'あお色・みず色のモノ', bg: '#3b82f6', icon: '🔵' },
+        { cat: 'color', text: 'きいろい もの', hint: 'レモンやバナナみたいな黄色！', bg: '#eab308', icon: '🟡' },
+        { cat: 'color', text: 'みどりいろの もの', hint: 'はっぱみたいな緑色！', bg: '#22c55e', icon: '🟢' },
+        { cat: 'color', text: 'しろい もの', hint: 'まっしろなモノをさがそう', bg: '#f8fafc', icon: '⚪', darkText: true },
+        { cat: 'color', text: 'くろい もの', hint: 'くろ色のモノをさがそう', bg: '#1e293b', icon: '⚫' },
+        { cat: 'color', text: 'ピンクいろの もの', hint: 'かわいいピンク色！', bg: '#ec4899', icon: '🩷' },
+        { cat: 'color', text: 'オレンジいろの もの', hint: 'みかんみたいなオレンジ色！', bg: '#f97316', icon: '🟠' },
+        { cat: 'color', text: 'むらさきいろの もの', hint: 'ぶどうみたいな紫色！', bg: '#a855f7', icon: '🟣' },
+        { cat: 'color', text: 'ちゃいろい もの', hint: '木やチョコみたいな茶色！', bg: '#92400e', icon: '🟤' },
+        { cat: 'color', text: 'キラキラ・ぎんいろ', hint: '光るモノ・金属・銀色！', bg: 'linear-gradient(135deg,#e2e8f0,#94a3b8,#f8fafc)', icon: '✨' },
+        { cat: 'color', text: 'カラフルな もの', hint: '3色いじょう入っているモノ！', bg: 'linear-gradient(135deg,#f43f5e,#facc15,#38bdf8)', icon: '🌈' },
+
+        // 🔷 かたち (Shape)
+        { cat: 'shape', text: 'まるい もの（〇）', hint: 'とけい・おさら・ボールなど', bg: '#0284c7', icon: '⭕' },
+        { cat: 'shape', text: 'しかくい もの（□）', hint: 'ほん・はこ・ティッシュなど', bg: '#2563eb', icon: '🟦' },
+        { cat: 'shape', text: 'さんかくの もの（△）', hint: 'さんかくの形やもよう！', bg: '#0ea5e9', icon: '🔺' },
+        { cat: 'shape', text: 'ほしがた（★）', hint: 'ほしのもよう・シール・かざり', bg: '#4f46e5', icon: '⭐' },
+        { cat: 'shape', text: 'ながぼそい もの', hint: 'ペン・スプーン・ぼうなど', bg: '#0891b2', icon: '📏' },
+        { cat: 'shape', text: 'あなが あいてる もの', hint: 'ハサミの持ち手・テープなど', bg: '#0369a1', icon: '🍩' },
+        { cat: 'shape', text: 'しましま もよう', hint: 'ボーダーやストライプの服・モノ', bg: '#1d4ed8', icon: '🦓' },
+        { cat: 'shape', text: 'みずたま もよう', hint: 'ドット・てんてんのもよう！', bg: '#6366f1', icon: '🫧' },
+        { cat: 'shape', text: 'ふわふわ・やわらかい', hint: 'ぬいぐるみ・タオル・クッション', bg: '#38bdf8', icon: '☁️' },
+        { cat: 'shape', text: 'かたい・つるつるした', hint: 'コップ・かがみ・テーブルなど', bg: '#0f766e', icon: '🧊' },
+
+        // 🏠 具体的なモノ (Household Objects)
+        { cat: 'object', text: 'リモコン', hint: 'テレビやエアコンのリモコン！', bg: '#d97706', icon: '📺' },
+        { cat: 'object', text: 'コップ・マグカップ', hint: 'のみものを入れるコップ！', bg: '#ea580c', icon: '☕' },
+        { cat: 'object', text: 'スプーン・フォーク', hint: 'ごはんを食べるどうぐ！', bg: '#ca8a04', icon: '🥄' },
+        { cat: 'object', text: 'タオル・ハンカチ', hint: 'てをふくタオルやハンカチ', bg: '#d97706', icon: '🧺' },
+        { cat: 'object', text: 'ほん・えほん', hint: 'マンガ・ずかん・えほんもOK！', bg: '#b45309', icon: '📚' },
+        { cat: 'object', text: 'えんぴつ・ペン', hint: '字や絵をかくどうぐ！', bg: '#c2410c', icon: '✏️' },
+        { cat: 'object', text: 'ぬいぐるみ・おもちゃ', hint: 'おうちにあるおもちゃ！', bg: '#e11d48', icon: '🧸' },
+        { cat: 'object', text: 'くつした', hint: 'はいているのでもOK！', bg: '#db2777', icon: '🧦' },
+        { cat: 'object', text: 'とけい', hint: 'かべどけい・うでどけい・目覚まし', bg: '#d97706', icon: '⏰' },
+        { cat: 'object', text: 'ティッシュ', hint: '箱ティッシュやポケットティッシュ', bg: '#0284c7', icon: '🧻' },
+        { cat: 'object', text: 'まくら・クッション', hint: 'ソファやふとんの上にあるよ', bg: '#7c3aed', icon: '🛋️' },
+        { cat: 'object', text: 'かばん・リュック', hint: 'おでかけバッグやランドセル', bg: '#b45309', icon: '🎒' },
+        { cat: 'object', text: 'ペットボトル・すいとう', hint: 'のみもののボトル！', bg: '#0891b2', icon: '🧴' },
+        { cat: 'object', text: 'はさみ', hint: 'きをつけて撮ってね！', bg: '#e11d48', icon: '✂️' },
+        { cat: 'object', text: 'ハンガー', hint: 'ようふくをかけるハンガー', bg: '#64748b', icon: '🧥' },
+        { cat: 'object', text: 'ぼうし', hint: 'キャップやニット帽など', bg: '#ea580c', icon: '🧢' },
+        { cat: 'object', text: 'かぎ', hint: 'おうちや自転車のかぎ！', bg: '#ca8a04', icon: '🔑' },
+        { cat: 'object', text: 'メガネ・サングラス', hint: 'かけているメガネでもOK！', bg: '#475569', icon: '👓' },
+
+        // 🔤 もじ・すうじ (Text & Numbers)
+        { cat: 'text', text: '「あ」の もじ', hint: 'パッケージや本の中の「あ」！', bg: '#7c3aed', icon: 'あ' },
+        { cat: 'text', text: '「い」の もじ', hint: 'どこかに書いてある「い」！', bg: '#6d28d9', icon: 'い' },
+        { cat: 'text', text: '「の」の もじ', hint: 'おかしや本の「の」をさがそう', bg: '#5b21b6', icon: 'の' },
+        { cat: 'text', text: '「ん」の もじ', hint: 'どこかに書いてある「ん」！', bg: '#7e22ce', icon: 'ん' },
+        { cat: 'text', text: 'すうじの「1」', hint: 'カレンダー・とけい・パッケージ', bg: '#9333ea', icon: '1️⃣' },
+        { cat: 'text', text: 'すうじの「2」', hint: 'どこかに書いてある「2」！', bg: '#7c3aed', icon: '2️⃣' },
+        { cat: 'text', text: 'すうじの「3」', hint: 'どこかに書いてある「3」！', bg: '#6d28d9', icon: '3️⃣' },
+        { cat: 'text', text: 'すうじの「5」', hint: 'どこかに書いてある「5」！', bg: '#5b21b6', icon: '5️⃣' },
+        { cat: 'text', text: 'すうじの「0」', hint: 'どこかに書いてある「0」！', bg: '#4c1d95', icon: '0️⃣' },
+        { cat: 'text', text: 'えいごの「A」', hint: 'アルファベットの A・a！', bg: '#4338ca', icon: '🅰️' },
+        { cat: 'text', text: 'えいごの「S」', hint: 'アルファベットの S・s！', bg: '#3730a3', icon: '🇸' },
+        { cat: 'text', text: 'えいごの「O」', hint: 'アルファベットの O・o！', bg: '#4f46e5', icon: '🅾️' },
+        { cat: 'text', text: 'カタカナの もじ', hint: 'カタカナが書いてあるモノ！', bg: '#86198f', icon: 'ア' },
+        { cat: 'text', text: 'かんじの もじ', hint: '漢字が書いてあるモノ！', bg: '#701a75', icon: '漢' },
+
+        // ✨ おもしろミッション (Fun Missions)
+        { cat: 'mission', text: 'どうぶつの え・しゃしん', hint: '絵本・ぬいぐるみ・パッケージでもOK', bg: '#059669', icon: '🐾' },
+        { cat: 'mission', text: 'のりものの え・おもちゃ', hint: 'くるま・でんしゃ・ひこうき！', bg: '#0d9488', icon: '🚗' },
+        { cat: 'mission', text: 'たべもの・おかし', hint: 'おやつ・くだもの・調味料でもOK', bg: '#10b981', icon: '🍪' },
+        { cat: 'mission', text: 'おとが なる もの', hint: 'がっき・おもちゃ・すず・タイマー', bg: '#047857', icon: '🎵' },
+        { cat: 'mission', text: 'てのひらより 小さいもの', hint: 'ちっちゃいモノをみつけよう！', bg: '#16a34a', icon: '🤏' },
+        { cat: 'mission', text: 'いいにおいが しそうなもの', hint: 'せっけん・ハンドクリーム・おちゃなど', bg: '#059669', icon: '🌸' },
+        { cat: 'mission', text: 'じぶんの おきにいり！', hint: 'いま一番すきなモノを撮ろう！', bg: '#10b981', icon: '💖' },
+        { cat: 'mission', text: 'ニコニコの かお', hint: '絵文字・キャラの笑顔・じぶんの笑顔！', bg: '#15803d', icon: '😊' }
+      ];
+
+      // ============================================================
+      // 2. SOUND ENGINE (Web Audio API — zero external audio files)
+      // ============================================================
+      const Sound = (() => {
+        let ctx = null;
+        let muted = false;
+
+        function ensureCtx() {
+          if (muted) return null;
+          if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) ctx = new AC();
+          }
+          if (ctx && ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+          return ctx;
+        }
+
+        function tone(freq, dur, type = 'sine', vol = 0.16, delay = 0) {
+          const c = ensureCtx();
+          if (!c) return;
+          const now = c.currentTime + delay;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        }
+
+        return {
+          get muted() { return muted; },
+          toggle() {
+            muted = !muted;
+            return muted;
+          },
+          click() { tone(660, 0.06, 'triangle', 0.12); },
+          join() {
+            tone(523.25, 0.1, 'triangle', 0.15, 0);
+            tone(659.25, 0.1, 'triangle', 0.15, 0.08);
+            tone(783.99, 0.18, 'triangle', 0.18, 0.16);
+          },
+          count(isGo) {
+            if (isGo) {
+              tone(880, 0.25, 'square', 0.14, 0);
+              tone(1174.66, 0.35, 'triangle', 0.18, 0.06);
+            } else {
+              tone(523.25, 0.14, 'triangle', 0.15, 0);
+            }
+          },
+          shutter() {
+            tone(1200, 0.04, 'square', 0.12, 0);
+            tone(400, 0.07, 'sawtooth', 0.10, 0.03);
+            tone(900, 0.09, 'sine', 0.12, 0.08);
+          },
+          tick() { tone(950, 0.04, 'sine', 0.08); },
+          fanfare() {
+            const notes = [523.25, 659.25, 783.99, 1046.5];
+            notes.forEach((n, i) => tone(n, 0.22, 'triangle', 0.16, i * 0.1));
+            tone(1046.5, 0.45, 'sine', 0.18, 0.42);
+          },
+          ng() {
+            tone(240, 0.15, 'sawtooth', 0.11, 0);
+            tone(190, 0.2, 'sawtooth', 0.11, 0.12);
+          }
+        };
+      })();
+
+      // ============================================================
+      // 3. UTILITIES (Toast, Storage, Image Compression, Demo Shot)
+      // ============================================================
+      function showToast(msg, toneType = 'info') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const colors = {
+          info: 'border-sky-400/50 bg-slate-900/95 text-sky-100',
+          success: 'border-emerald-400/60 bg-emerald-950/95 text-emerald-100',
+          warn: 'border-amber-400/60 bg-amber-950/95 text-amber-100',
+          error: 'border-rose-400/60 bg-rose-950/95 text-rose-100'
+        };
+        el.className = `pointer-events-auto rounded-2xl border px-4 py-3 text-center text-xs sm:text-sm font-extrabold shadow-2xl animate-pop ${colors[toneType] || colors.info}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.transition = 'opacity 0.25s ease';
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 260);
+        }, 2800);
+      }
+
+      function safeStorageGet(key, fallback = null) {
+        try {
+          const v = localStorage.getItem(key);
+          return v !== null ? JSON.parse(v) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function safeStorageSet(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch {}
+      }
+
+      function flashShutter() {
+        const ov = document.getElementById('shutter-overlay');
+        ov.classList.remove('shutter-flash');
+        void ov.offsetWidth;
+        ov.classList.add('shutter-flash');
+      }
+
+      function compressImageSource(sourceEl, maxDim = 520, quality = 0.72) {
+        const canvas = document.getElementById('compress-canvas');
+        const w = sourceEl.videoWidth || sourceEl.naturalWidth || sourceEl.width || 480;
+        const h = sourceEl.videoHeight || sourceEl.naturalHeight || sourceEl.height || 360;
+        const scale = Math.min(1, maxDim / Math.max(w, h));
+        canvas.width = Math.max(1, Math.round(w * scale));
+        canvas.height = Math.max(1, Math.round(h * scale));
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(sourceEl, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL('image/jpeg', quality);
+      }
+
+      function fileToCompressedDataUrl(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => resolve(compressImageSource(img));
+            img.onerror = reject;
+            img.src = reader.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // Generate a playful synthetic photo card for demo / bot players
+      function generateDemoPhoto(prompt, playerName, avatar) {
+        const canvas = document.getElementById('compress-canvas');
+        canvas.width = 480;
+        canvas.height = 360;
+        const ctx = canvas.getContext('2d');
+
+        // Background
+        const grad = ctx.createLinearGradient(0, 0, 480, 360);
+        const baseColor = prompt && prompt.bg && prompt.bg.startsWith('#') ? prompt.bg : '#334155';
+        grad.addColorStop(0, baseColor);
+        grad.addColorStop(1, '#0f172a');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 480, 360);
+
+        // Decorative polaroid/frame circles
+        ctx.fillStyle = 'rgba(255,255,255,0.12)';
+        ctx.beginPath();
+        ctx.arc(90, 80, 70, 0, Math.PI * 2);
+        ctx.arc(410, 290, 90, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Big icon
+        ctx.font = 'bold 110px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText((prompt && prompt.icon) || '📸', 240, 155);
+
+        // Caption strip
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+        ctx.fillRect(0, 280, 480, 80);
+        ctx.font = 'bold 24px sans-serif';
+        ctx.fillStyle = '#facc15';
+        ctx.fillText(`DEMO: ${(prompt && prompt.text) || 'みつけた！'}`, 240, 310);
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText(`${avatar || '📸'} ${playerName || 'テスト撮影'}`, 240, 340);
+
+        return canvas.toDataURL('image/jpeg', 0.78);
+      }
+
+      function pickPrompts(selectedCats, count) {
+        const pool = PROMPTS.filter(p => selectedCats.includes(p.cat));
+        const source = pool.length > 0 ? pool : PROMPTS;
+        const shuffled = [...source].sort(() => Math.random() - 0.5);
+        const result = [];
+        for (let i = 0; i < count; i++) {
+          result.push(shuffled[i % shuffled.length]);
+        }
+        return result;
+      }
+
+      function stylePromptVisual(el, prompt) {
+        el.style.background = prompt.bg || '#334155';
+        el.style.color = prompt.darkText ? '#0f172a' : '#ffffff';
+        el.textContent = prompt.icon || '🎯';
+      }
+
+      function runCountdown(roundLabel, onComplete) {
+        const overlay = document.getElementById('countdown-overlay');
+        const labelEl = document.getElementById('countdown-round-label');
+        const numEl = document.getElementById('countdown-number');
+        labelEl.textContent = roundLabel;
+        overlay.classList.remove('hidden');
+
+        const steps = ['3', '2', '1', 'GO!'];
+        let idx = 0;
+
+        function nextStep() {
+          if (idx >= steps.length) {
+            overlay.classList.add('hidden');
+            onComplete();
+            return;
+          }
+          const val = steps[idx];
+          numEl.textContent = val;
+          numEl.classList.remove('animate-count');
+          void numEl.offsetWidth;
+          numEl.classList.add('animate-count');
+          numEl.className = val === 'GO!'
+            ? 'text-8xl sm:text-9xl font-black text-yellow-300 drop-shadow-[0_0_35px_rgba(250,204,21,0.9)] animate-count'
+            : 'text-8xl sm:text-9xl font-black text-white drop-shadow-[0_0_25px_rgba(56,189,248,0.7)] animate-count';
+          Sound.count(val === 'GO!');
+          idx++;
+          setTimeout(nextStep, val === 'GO!' ? 650 : 750);
+        }
+        nextStep();
+      }
+
+      // ============================================================
+      // 4. CAMERA MANAGER (getUserMedia + clean release)
+      // ============================================================
+      let activeStream = null;
+
+      async function startCamera(videoEl, shutterBtn, fallbackMsgEl) {
+        stopCamera();
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          videoEl.classList.add('hidden');
+          shutterBtn.classList.add('hidden');
+          fallbackMsgEl.classList.remove('hidden');
+          return false;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } },
+            audio: false
+          });
+          activeStream = stream;
+          videoEl.srcObject = stream;
+          videoEl.classList.remove('hidden');
+          shutterBtn.classList.remove('hidden');
+          fallbackMsgEl.classList.add('hidden');
+          return true;
+        } catch {
+          videoEl.classList.add('hidden');
+          shutterBtn.classList.add('hidden');
+          fallbackMsgEl.classList.remove('hidden');
+          return false;
+        }
+      }
+
+      function stopCamera() {
+        if (activeStream) {
+          activeStream.getTracks().forEach(t => t.stop());
+          activeStream = null;
+        }
+      }
+
+      // ============================================================
+      // 5. NAVIGATION & VIEW ROUTER
+      // ============================================================
+      const views = {
+        home: document.getElementById('view-home'),
+        tv: document.getElementById('view-tv'),
+        phone: document.getElementById('view-phone'),
+        solo: document.getElementById('view-solo')
+      };
+
+      function showView(name) {
+        stopCamera();
+        clearTvIntervals();
+        clearSoloIntervals();
+        Object.entries(views).forEach(([k, el]) => {
+          el.classList.toggle('hidden', k !== name);
+        });
+        const backBtn = document.getElementById('btn-back-home');
+        const modeBadge = document.getElementById('header-mode-badge');
+        backBtn.classList.toggle('hidden', name === 'home');
+        const labels = {
+          home: 'テレビ×スマホ 早撮りゲーム',
+          tv: '📺 テレビ（親機）モード',
+          phone: '📱 スマホ（子機）モード',
+          solo: '⏱️ ひとりタイムアタック'
+        };
+        modeBadge.textContent = labels[name] || '';
+      }
+
+      // ============================================================
+      // 6. TV HOST LOGIC (PeerJS + Bots + Game Loop)
+      // ============================================================
+      const PEER_PREFIX = 'ouchi-photohunt-tv-v1-';
+      const tvState = {
+        roomCode: '',
+        peer: null,
+        players: [], // { id, name, avatar, score, isBot, conn, times: [] }
+        settings: {
+          promptMode: 'auto', // auto | player_turn
+          rounds: 5,
+          cats: ['color', 'shape', 'object', 'text'],
+          timeLimit: 45,
+          scoring: 'ranked'
+        },
+        phase: 'lobby', // lobby | waiting_prompt | playing | review | final
+        currentSetterId: null,
+        roundIndex: 0,
+        promptQueue: [],
+        roundStartAt: 0,
+        submissions: [], // { playerId, photo, elapsedMs, valid }
+        bestShots: [], // { round, promptText, playerName, avatar, photo, elapsedMs }
+        timerInterval: null,
+        botTimeouts: []
+      };
+
+      function clearTvIntervals() {
+        if (tvState.timerInterval) {
+          clearInterval(tvState.timerInterval);
+          tvState.timerInterval = null;
+        }
+        tvState.botTimeouts.forEach(id => clearTimeout(id));
+        tvState.botTimeouts = [];
+      }
+
+      function destroyTvPeer() {
+        if (tvState.peer) {
+          try { tvState.peer.destroy(); } catch {}
+          tvState.peer = null;
+        }
+      }
+
+      function showTvSubview(sub) {
+        ['tv-lobby', 'tv-waiting-prompt', 'tv-playing', 'tv-review', 'tv-final'].forEach(id => {
+          document.getElementById(id).classList.toggle('hidden', id !== sub);
+        });
+      }
+
+      function getActiveHunters() {
+        if (tvState.settings.promptMode !== 'player_turn' || !tvState.currentSetterId || tvState.players.length <= 1) {
+          return tvState.players;
+        }
+        return tvState.players.filter(p => p.id !== tvState.currentSetterId);
+      }
+
+      function initTvHost() {
+        showView('tv');
+        showTvSubview('tv-lobby');
+        destroyTvPeer();
+        tvState.players = [];
+        tvState.bestShots = [];
+        tvState.phase = 'lobby';
+        tvState.roomCode = String(Math.floor(1000 + Math.random() * 9000));
+
+        document.getElementById('tv-room-code').textContent = tvState.roomCode;
+        renderTvPlayerList();
+        renderTvQr();
+        connectTvPeer();
+      }
+
+      function getInviteUrl() {
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('room', tvState.roomCode);
+          return url.toString();
+        } catch {
+          return `?room=${tvState.roomCode}`;
+        }
+      }
+
+      function renderTvQr() {
+        const box = document.getElementById('tv-qr-box');
+        box.innerHTML = '';
+        const inviteUrl = getInviteUrl();
+        if (typeof QRCode !== 'undefined') {
+          try {
+            new QRCode(box, {
+              text: inviteUrl,
+              width: 156,
+              height: 156,
+              colorDark: '#0f172a',
+              colorLight: '#ffffff',
+              correctLevel: QRCode.CorrectLevel.M
+            });
+            return;
+          } catch {}
+        }
+        box.innerHTML = `<div class="p-2 text-xs font-bold text-slate-700">ルーム番号<br><span class="text-2xl font-black">${tvState.roomCode}</span></div>`;
+      }
+
+      function connectTvPeer() {
+        const statusEl = document.getElementById('tv-conn-status');
+        if (typeof Peer === 'undefined') {
+          statusEl.innerHTML = '<span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>オフライン（テスト参加可）';
+          statusEl.className = 'flex items-center gap-1.5 text-amber-300';
+          return;
+        }
+        statusEl.innerHTML = '<span class="h-2.5 w-2.5 rounded-full bg-amber-400 animate-pulse"></span>接続じゅんび中...';
+        statusEl.className = 'flex items-center gap-1.5 text-amber-300';
+
+        try {
+          const peer = new Peer(PEER_PREFIX + tvState.roomCode, { debug: 0 });
+          tvState.peer = peer;
+
+          peer.on('open', () => {
+            statusEl.innerHTML = '<span class="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse"></span>スマホ接続OK';
+            statusEl.className = 'flex items-center gap-1.5 text-emerald-400';
+          });
+
+          peer.on('connection', conn => {
+            conn.on('data', data => handleTvMessage(conn, data));
+            conn.on('close', () => {
+              const p = tvState.players.find(pl => pl.id === conn.peer);
+              if (p) {
+                showToast(`${p.avatar} ${p.name} が退出しました`, 'warn');
+                if (tvState.phase === 'lobby') {
+                  tvState.players = tvState.players.filter(pl => pl.id !== conn.peer);
+                  renderTvPlayerList();
+                }
+              }
+            });
+          });
+
+          peer.on('error', err => {
+            if (err && err.type === 'unavailable-id') {
+              tvState.roomCode = String(Math.floor(1000 + Math.random() * 9000));
+              document.getElementById('tv-room-code').textContent = tvState.roomCode;
+              renderTvQr();
+              destroyTvPeer();
+              connectTvPeer();
+              return;
+            }
+            statusEl.innerHTML = '<span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>ローカル待機（テスト参加可）';
+            statusEl.className = 'flex items-center gap-1.5 text-amber-300';
+          });
+        } catch {
+          statusEl.innerHTML = '<span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>ローカル待機（テスト参加可）';
+          statusEl.className = 'flex items-center gap-1.5 text-amber-300';
+        }
+      }
+
+      function broadcastToPhones(payload) {
+        tvState.players.forEach(p => {
+          if (!p.isBot && p.conn && p.conn.open) {
+            try { p.conn.send(payload); } catch {}
+          }
+        });
+      }
+
+      function handleTvMessage(conn, data) {
+        if (!data || typeof data !== 'object') return;
+
+        if (data.type === 'JOIN') {
+          const existing = tvState.players.find(p => p.id === conn.peer);
+          if (!existing) {
+            if (tvState.players.length >= 8) {
+              conn.send({ type: 'ERROR', message: 'ルームが満員（8人）です' });
+              return;
+            }
+            const player = {
+              id: conn.peer,
+              name: (data.name || 'プレイヤー').slice(0, 10),
+              avatar: data.avatar || '🐶',
+              score: 0,
+              isBot: false,
+              conn,
+              times: []
+            };
+            tvState.players.push(player);
+            Sound.join();
+            showToast(`${player.avatar} ${player.name} が参加しました！`, 'success');
+            renderTvPlayerList();
+          }
+          conn.send({
+            type: 'WELCOME',
+            roomCode: tvState.roomCode,
+            score: 0
+          });
+          if (tvState.phase === 'playing') {
+            const prompt = tvState.promptQueue[tvState.roundIndex];
+            conn.send({
+              type: 'ROUND_START',
+              round: tvState.roundIndex + 1,
+              totalRounds: tvState.settings.rounds,
+              prompt,
+              timeLimit: tvState.settings.timeLimit
+            });
+          }
+        }
+
+        if (data.type === 'PHOTO' && tvState.phase === 'playing') {
+          recordTvSubmission(conn.peer, data.photo, data.elapsedMs);
+        }
+
+        if (data.type === 'CUSTOM_PROMPT' && tvState.phase === 'waiting_prompt' && conn.peer === tvState.currentSetterId) {
+          const setter = tvState.players.find(p => p.id === conn.peer);
+          const cleanText = String(data.text || '').trim().slice(0, 24);
+          if (!cleanText) return;
+          const cleanHint = String(data.hint || '').trim().slice(0, 30) || (setter ? `${setter.avatar} ${setter.name} からのお題！` : 'みんなで見つけよう！');
+          const customPrompt = {
+            cat: data.cat || 'mission',
+            text: cleanText,
+            hint: cleanHint,
+            bg: data.bg || 'linear-gradient(135deg,#8b5cf6,#ec4899)',
+            icon: data.icon || '🎤'
+          };
+          tvState.promptQueue[tvState.roundIndex] = customPrompt;
+          startTvRoundWithPrompt(customPrompt);
+        }
+      }
+
+      function addBotPlayer() {
+        if (tvState.players.length >= 8) {
+          showToast('参加は最大8人までです', 'warn');
+          return;
+        }
+        const botPresets = [
+          { name: 'じゅん(テスト)', avatar: '🦖' },
+          { name: 'ゆい(テスト)', avatar: '🐰' },
+          { name: 'パパ(テスト)', avatar: '🦁' },
+          { name: 'ママ(テスト)', avatar: '🐱' },
+          { name: 'ロボ1号', avatar: '🚀' },
+          { name: 'ロボ2号', avatar: '🐼' }
+        ];
+        const idx = tvState.players.filter(p => p.isBot).length;
+        const preset = botPresets[idx % botPresets.length];
+        const bot = {
+          id: 'bot-' + Date.now() + '-' + idx,
+          name: preset.name,
+          avatar: preset.avatar,
+          score: 0,
+          isBot: true,
+          conn: null,
+          times: []
+        };
+        tvState.players.push(bot);
+        Sound.join();
+        renderTvPlayerList();
+        showToast(`${bot.avatar} ${bot.name} を追加しました`, 'info');
+      }
+
+      function renderTvPlayerList() {
+        const listEl = document.getElementById('tv-player-list');
+        const countEl = document.getElementById('tv-player-count');
+        const startBtn = document.getElementById('btn-tv-start-game');
+        const hintEl = document.getElementById('tv-start-hint');
+
+        countEl.textContent = `${tvState.players.length}人`;
+        startBtn.disabled = tvState.players.length === 0;
+        hintEl.textContent = tvState.players.length === 0
+          ? '※ 1人以上参加するとスタートできます'
+          : `${tvState.players.length}人でスタートできます！（2人以上の対戦がおすすめ）`;
+
+        if (tvState.players.length === 0) {
+          listEl.innerHTML = `<div class="rounded-2xl border border-dashed border-slate-700 p-4 text-center text-xs font-bold text-slate-400">
+            スマホからの参加を待っています...<br/>（「🤖 テスト参加者を追加」でもすぐ遊べます）
+          </div>`;
+          return;
+        }
+
+        listEl.innerHTML = '';
+        tvState.players.forEach(p => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between rounded-2xl border border-slate-700/80 bg-slate-900/80 px-3.5 py-2.5 animate-pop';
+          row.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-2xl">${p.avatar}</span>
+              <span class="font-extrabold text-sm text-white truncate">${escapeHtml(p.name)}</span>
+              ${p.isBot ? '<span class="rounded-md bg-indigo-500/25 px-1.5 py-0.5 text-[10px] font-bold text-indigo-300">テスト</span>' : ''}
+            </div>
+            <button data-remove-id="${p.id}" class="text-xs font-bold text-slate-400 hover:text-rose-400 px-2 py-1">✕</button>
+          `;
+          row.querySelector('[data-remove-id]').addEventListener('click', () => {
+            tvState.players = tvState.players.filter(pl => pl.id !== p.id);
+            renderTvPlayerList();
+          });
+          listEl.appendChild(row);
+        });
+      }
+
+      function startTvGame() {
+        if (tvState.players.length === 0) return;
+        if (tvState.settings.cats.length === 0) {
+          showToast('お題のしゅるいを1つ以上えらんでください', 'warn');
+          return;
+        }
+        tvState.players.forEach(p => {
+          p.score = 0;
+          p.times = [];
+        });
+        tvState.bestShots = [];
+        tvState.roundIndex = 0;
+        tvState.promptQueue = pickPrompts(tvState.settings.cats, tvState.settings.rounds);
+        beginTvRound();
+      }
+
+      function beginTvRound() {
+        clearTvIntervals();
+        tvState.submissions = [];
+
+        if (tvState.settings.promptMode === 'player_turn' && tvState.players.length > 0) {
+          const setter = tvState.players[tvState.roundIndex % tvState.players.length];
+          tvState.currentSetterId = setter.id;
+          tvState.phase = 'waiting_prompt';
+
+          showTvSubview('tv-waiting-prompt');
+          document.getElementById('tv-waiting-round-badge').textContent = `ROUND ${tvState.roundIndex + 1} / ${tvState.settings.rounds} ・ 🎤 じゅんばん出題`;
+          document.getElementById('tv-setter-avatar').textContent = setter.avatar;
+          document.getElementById('tv-setter-name').textContent = setter.name;
+          Sound.join();
+
+          // Notify phones: setter gets prompt entry, others wait
+          const suggestions = pickPrompts(tvState.settings.cats, 3);
+          tvState.players.forEach(p => {
+            if (p.isBot || !p.conn || !p.conn.open) return;
+            try {
+              if (p.id === setter.id) {
+                p.conn.send({
+                  type: 'PROMPT_TURN',
+                  round: tvState.roundIndex + 1,
+                  totalRounds: tvState.settings.rounds,
+                  suggestions
+                });
+              } else {
+                p.conn.send({
+                  type: 'PROMPT_WAIT',
+                  round: tvState.roundIndex + 1,
+                  totalRounds: tvState.settings.rounds,
+                  setterName: setter.name,
+                  setterAvatar: setter.avatar
+                });
+              }
+            } catch {}
+          });
+
+          // If setter is a bot, auto-submit a prompt after a brief pause
+          if (setter.isBot) {
+            const tid = setTimeout(() => {
+              if (tvState.phase !== 'waiting_prompt') return;
+              const picked = pickPrompts(tvState.settings.cats, 1)[0];
+              const botPrompt = {
+                ...picked,
+                hint: `${setter.avatar} ${setter.name} からの出題！（${picked.hint}）`
+              };
+              tvState.promptQueue[tvState.roundIndex] = botPrompt;
+              showToast(`🎤 ${setter.avatar} ${setter.name} が「${botPrompt.text}」を出題！`, 'info');
+              startTvRoundWithPrompt(botPrompt);
+            }, 1800);
+            tvState.botTimeouts.push(tid);
+          }
+          return;
+        }
+
+        tvState.currentSetterId = null;
+        startTvRoundWithPrompt(tvState.promptQueue[tvState.roundIndex]);
+      }
+
+      function startTvRoundWithPrompt(prompt) {
+        clearTvIntervals();
+        tvState.submissions = [];
+        tvState.phase = 'playing';
+
+        showTvSubview('tv-playing');
+        document.getElementById('tv-round-badge').textContent = `ROUND ${tvState.roundIndex + 1} / ${tvState.settings.rounds}`;
+        const catInfo = CATEGORIES[prompt.cat] || CATEGORIES.object;
+        const catBadge = document.getElementById('tv-cat-badge');
+        catBadge.textContent = tvState.settings.promptMode === 'player_turn' ? '🎤 みんなの自由お題' : catInfo.label;
+        catBadge.className = `rounded-2xl border px-4 py-2 text-sm sm:text-base font-extrabold ${tvState.settings.promptMode === 'player_turn' ? 'bg-violet-500/20 text-violet-200 border-violet-400/40' : catInfo.badgeBg}`;
+
+        const setterBadge = document.getElementById('tv-setter-badge');
+        const setter = tvState.currentSetterId ? tvState.players.find(p => p.id === tvState.currentSetterId) : null;
+        if (setter && tvState.settings.promptMode === 'player_turn') {
+          setterBadge.textContent = `🎤 出題：${setter.avatar} ${setter.name}`;
+          setterBadge.classList.remove('hidden');
+        } else {
+          setterBadge.classList.add('hidden');
+        }
+
+        stylePromptVisual(document.getElementById('tv-prompt-visual'), prompt);
+        document.getElementById('tv-prompt-text').textContent = prompt.text;
+        document.getElementById('tv-prompt-hint').textContent = prompt.hint;
+        document.getElementById('tv-timer-display').textContent = tvState.settings.timeLimit > 0 ? `${tvState.settings.timeLimit}.0` : '∞';
+        renderTvLivePlayers();
+
+        const hunters = getActiveHunters();
+        const hunterIds = new Set(hunters.map(h => h.id));
+
+        runCountdown(`ROUND ${tvState.roundIndex + 1} / ${tvState.settings.rounds}`, () => {
+          tvState.roundStartAt = performance.now();
+
+          tvState.players.forEach(p => {
+            if (p.isBot || !p.conn || !p.conn.open) return;
+            try {
+              if (hunterIds.has(p.id)) {
+                p.conn.send({
+                  type: 'ROUND_START',
+                  round: tvState.roundIndex + 1,
+                  totalRounds: tvState.settings.rounds,
+                  prompt,
+                  timeLimit: tvState.settings.timeLimit
+                });
+              } else {
+                p.conn.send({
+                  type: 'ROUND_WATCH',
+                  round: tvState.roundIndex + 1,
+                  totalRounds: tvState.settings.rounds,
+                  promptText: prompt.text
+                });
+              }
+            } catch {}
+          });
+
+          // Schedule bot demo submissions (only for hunting bots)
+          hunters.filter(p => p.isBot).forEach(bot => {
+            const delayMs = 2400 + Math.random() * 5200;
+            const tid = setTimeout(() => {
+              if (tvState.phase !== 'playing') return;
+              const elapsed = performance.now() - tvState.roundStartAt;
+              const demoImg = generateDemoPhoto(prompt, bot.name, bot.avatar);
+              recordTvSubmission(bot.id, demoImg, elapsed);
+            }, delayMs);
+            tvState.botTimeouts.push(tid);
+          });
+
+          // Timer loop
+          let lastWholeSec = tvState.settings.timeLimit;
+          tvState.timerInterval = setInterval(() => {
+            const elapsedSec = (performance.now() - tvState.roundStartAt) / 1000;
+            if (tvState.settings.timeLimit > 0) {
+              const rem = Math.max(0, tvState.settings.timeLimit - elapsedSec);
+              document.getElementById('tv-timer-display').textContent = rem.toFixed(1);
+              const whole = Math.ceil(rem);
+              if (whole <= 5 && whole > 0 && whole !== lastWholeSec) {
+                lastWholeSec = whole;
+                Sound.tick();
+              }
+              if (rem <= 0) {
+                endTvRound();
+              }
+            } else {
+              document.getElementById('tv-timer-display').textContent = `${elapsedSec.toFixed(1)}s`;
+            }
+          }, 100);
+        });
+      }
+
+      function recordTvSubmission(playerId, photoDataUrl, reportedElapsedMs) {
+        if (tvState.submissions.some(s => s.playerId === playerId)) return;
+        const player = tvState.players.find(p => p.id === playerId);
+        if (!player) return;
+
+        const actualElapsed = Math.max(200, Math.round(performance.now() - tvState.roundStartAt));
+        const elapsedMs = typeof reportedElapsedMs === 'number' && reportedElapsedMs > 0
+          ? Math.min(actualElapsed, Math.round(reportedElapsedMs))
+          : actualElapsed;
+
+        tvState.submissions.push({
+          playerId,
+          photo: photoDataUrl,
+          elapsedMs,
+          valid: true
+        });
+
+        Sound.shutter();
+        showToast(`📸 ${player.avatar} ${player.name} が ${(elapsedMs / 1000).toFixed(1)}秒で撮影！`, 'success');
+        renderTvLivePlayers();
+
+        // Auto-finish if all active hunters submitted
+        const hunters = getActiveHunters();
+        if (tvState.submissions.length >= hunters.length) {
+          setTimeout(() => {
+            if (tvState.phase === 'playing') endTvRound();
+          }, 700);
+        }
+      }
+
+      function renderTvLivePlayers() {
+        const grid = document.getElementById('tv-live-players');
+        const counter = document.getElementById('tv-submitted-counter');
+        const hunters = getActiveHunters();
+        const hunterIds = new Set(hunters.map(h => h.id));
+        counter.textContent = `${tvState.submissions.length} / ${hunters.length} 人 撮影ずみ`;
+
+        grid.innerHTML = '';
+        tvState.players.forEach(p => {
+          const isSetterOnly = !hunterIds.has(p.id);
+          const sub = tvState.submissions.find(s => s.playerId === p.id);
+          const card = document.createElement('div');
+          card.className = isSetterOnly
+            ? 'rounded-2xl border-2 border-violet-400/70 bg-violet-500/15 p-3 text-center'
+            : sub
+              ? 'rounded-2xl border-2 border-emerald-400 bg-emerald-500/15 p-3 text-center animate-pop'
+              : 'rounded-2xl border border-slate-700 bg-slate-900/70 p-3 text-center';
+          card.innerHTML = `
+            <div class="text-2xl">${p.avatar}</div>
+            <div class="mt-1 text-xs font-extrabold text-white truncate">${escapeHtml(p.name)}</div>
+            <div class="mt-1 text-xs font-black ${isSetterOnly ? 'text-violet-300' : sub ? 'text-emerald-300' : 'text-slate-400'}">
+              ${isSetterOnly ? '🎤 こんかいの出題者' : sub ? `📸 ${(sub.elapsedMs / 1000).toFixed(1)}秒！` : '🔍 さがし中...'}
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      function computeRoundPoints() {
+        const sorted = [...tvState.submissions].sort((a, b) => a.elapsedMs - b.elapsedMs);
+        let validRank = 0;
+        const map = new Map();
+        sorted.forEach(s => {
+          if (!s.valid) {
+            map.set(s.playerId, { rank: null, pts: 0 });
+            return;
+          }
+          validRank++;
+          let pts = 0;
+          if (tvState.settings.scoring === 'winner_only') {
+            pts = validRank === 1 ? 1 : 0;
+          } else {
+            pts = validRank === 1 ? 3 : validRank === 2 ? 2 : 1;
+          }
+          map.set(s.playerId, { rank: validRank, pts });
+        });
+        return { sorted, map };
+      }
+
+      function endTvRound() {
+        clearTvIntervals();
+        tvState.phase = 'review';
+        showTvSubview('tv-review');
+
+        const prompt = tvState.promptQueue[tvState.roundIndex];
+        const setter = tvState.currentSetterId ? tvState.players.find(p => p.id === tvState.currentSetterId) : null;
+        const setterNote = setter && tvState.settings.promptMode === 'player_turn' ? ` ・ 🎤 出題：${setter.avatar} ${setter.name}` : '';
+        document.getElementById('tv-review-round-meta').textContent = `ROUND ${tvState.roundIndex + 1} / ${tvState.settings.rounds} けっか・はんてい${setterNote}`;
+        document.getElementById('tv-review-prompt-name').textContent = prompt.text;
+        document.getElementById('btn-tv-next-round').textContent =
+          tvState.roundIndex + 1 >= tvState.settings.rounds ? '🏆 最終けっか発表へ →' : 'ポイントを確定して次へ →';
+
+        broadcastToPhones({ type: 'ROUND_REVIEW', promptText: prompt.text });
+        renderTvReviewGallery();
+      }
+
+      function renderTvReviewGallery() {
+        const gallery = document.getElementById('tv-review-gallery');
+        const standings = document.getElementById('tv-review-standings');
+        const { sorted, map } = computeRoundPoints();
+
+        if (sorted.length === 0) {
+          gallery.innerHTML = `<div class="col-span-full studio-card rounded-3xl p-10 text-center text-slate-400 font-bold">
+            このラウンドは だれも撮影できませんでした…！つぎのお題へすすもう！
+          </div>`;
+        } else {
+          gallery.innerHTML = '';
+          sorted.forEach(sub => {
+            const p = tvState.players.find(pl => pl.id === sub.playerId);
+            if (!p) return;
+            const info = map.get(sub.playerId) || { rank: null, pts: 0 };
+            const medal = info.rank === 1 ? '🥇 1位' : info.rank === 2 ? '🥈 2位' : info.rank === 3 ? '🥉 3位' : info.rank ? `${info.rank}位` : '❌ NG';
+
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = `btn-pop studio-card rounded-3xl overflow-hidden text-left transition-all ${sub.valid ? (info.rank === 1 ? 'border-yellow-400 tv-glow' : 'border-emerald-400/50') : 'photo-card-ng'}`;
+            card.innerHTML = `
+              <div class="relative aspect-[4/3] w-full bg-slate-950 overflow-hidden">
+                <img src="${sub.photo}" alt="${escapeHtml(p.name)}の写真" class="h-full w-full object-cover" />
+                <div class="absolute left-3 top-3 rounded-xl bg-slate-950/85 px-3 py-1 text-sm font-black ${info.rank === 1 ? 'text-yellow-300' : 'text-white'}">
+                  ${medal}
+                </div>
+                <div class="absolute right-3 top-3 rounded-xl bg-slate-950/85 px-2.5 py-1 font-mono text-xs font-black text-sky-300">
+                  ${(sub.elapsedMs / 1000).toFixed(2)}秒
+                </div>
+              </div>
+              <div class="p-4 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-2xl">${p.avatar}</span>
+                  <div class="min-w-0">
+                    <div class="font-black text-white truncate">${escapeHtml(p.name)}</div>
+                    <div class="text-xs font-extrabold ${info.pts > 0 ? 'text-yellow-300' : 'text-slate-400'}">
+                      ${sub.valid ? `+${info.pts} pt` : 'ポイントなし'}
+                    </div>
+                  </div>
+                </div>
+                <span class="rounded-xl px-3 py-1.5 text-xs font-black ${sub.valid ? 'bg-emerald-500 text-slate-950' : 'bg-rose-500 text-white'}">
+                  ${sub.valid ? '⭕ OK' : '❌ NG'}
+                </span>
+              </div>
+            `;
+            card.addEventListener('click', () => {
+              sub.valid = !sub.valid;
+              sub.valid ? Sound.click() : Sound.ng();
+              renderTvReviewGallery();
+            });
+            gallery.appendChild(card);
+          });
+        }
+
+        // Preview projected standings
+        standings.innerHTML = '';
+        const projected = tvState.players.map(p => {
+          const info = map.get(p.id) || { pts: 0 };
+          return { ...p, projectedScore: p.score + info.pts, gain: info.pts };
+        }).sort((a, b) => b.projectedScore - a.projectedScore);
+
+        projected.forEach(p => {
+          const chip = document.createElement('div');
+          chip.className = 'flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-900/90 px-3.5 py-2 text-xs sm:text-sm font-extrabold';
+          chip.innerHTML = `
+            <span>${p.avatar} ${escapeHtml(p.name)}</span>
+            <span class="text-yellow-300">${p.projectedScore}pt</span>
+            ${p.gain > 0 ? `<span class="text-emerald-400 text-[11px]">(+${p.gain})</span>` : ''}
+          `;
+          standings.appendChild(chip);
+        });
+      }
+
+      function commitTvRoundAndAdvance() {
+        const { sorted, map } = computeRoundPoints();
+        const prompt = tvState.promptQueue[tvState.roundIndex];
+
+        // Commit scores & times
+        tvState.players.forEach(p => {
+          const info = map.get(p.id);
+          if (info && info.pts > 0) {
+            p.score += info.pts;
+          }
+          const sub = sorted.find(s => s.playerId === p.id && s.valid);
+          if (sub) {
+            p.times.push(sub.elapsedMs);
+          }
+          // Notify individual phone
+          if (!p.isBot && p.conn && p.conn.open) {
+            try {
+              p.conn.send({
+                type: 'SCORE_UPDATE',
+                score: p.score,
+                gain: info ? info.pts : 0,
+                rank: info ? info.rank : null
+              });
+            } catch {}
+          }
+        });
+
+        // Save 1st place photo to best shots
+        const winnerSub = sorted.find(s => s.valid);
+        if (winnerSub) {
+          const wp = tvState.players.find(p => p.id === winnerSub.playerId);
+          if (wp) {
+            tvState.bestShots.push({
+              round: tvState.roundIndex + 1,
+              promptText: prompt.text,
+              playerName: wp.name,
+              avatar: wp.avatar,
+              photo: winnerSub.photo,
+              elapsedMs: winnerSub.elapsedMs
+            });
+          }
+        }
+
+        tvState.roundIndex++;
+        if (tvState.roundIndex >= tvState.settings.rounds) {
+          showTvFinalResults();
+        } else {
+          beginTvRound();
+        }
+      }
+
+      function showTvFinalResults() {
+        tvState.phase = 'final';
+        showTvSubview('tv-final');
+        Sound.fanfare();
+
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 110, spread: 80, origin: { y: 0.6 } });
+        }
+
+        const ranked = [...tvState.players].sort((a, b) => {
+          if (b.score !== a.score) return b.score - a.score;
+          const avgA = a.times.length ? a.times.reduce((x, y) => x + y, 0) / a.times.length : 999999;
+          const avgB = b.times.length ? b.times.reduce((x, y) => x + y, 0) / b.times.length : 999999;
+          return avgA - avgB;
+        });
+
+        // Notify phones of final rank
+        ranked.forEach((p, idx) => {
+          if (!p.isBot && p.conn && p.conn.open) {
+            try {
+              p.conn.send({
+                type: 'GAME_OVER',
+                finalRank: idx + 1,
+                totalPlayers: ranked.length,
+                score: p.score
+              });
+            } catch {}
+          }
+        });
+
+        // Render podium (top 3)
+        const podiumEl = document.getElementById('tv-podium');
+        podiumEl.innerHTML = '';
+        const top3 = ranked.slice(0, 3);
+        const order = top3.length >= 3 ? [top3[1], top3[0], top3[2]] : top3;
+
+        order.forEach(p => {
+          const r = ranked.indexOf(p) + 1;
+          const isFirst = r === 1;
+          const avgSec = p.times.length
+            ? (p.times.reduce((x, y) => x + y, 0) / p.times.length / 1000).toFixed(1) + '秒'
+            : '--';
+          const card = document.createElement('div');
+          card.className = `rounded-3xl p-5 border-2 text-center animate-pop ${
+            isFirst
+              ? 'border-yellow-400 bg-gradient-to-b from-yellow-400/25 to-slate-900/90 sm:scale-105 shadow-2xl'
+              : 'border-slate-700 bg-slate-900/80'
+          }`;
+          card.innerHTML = `
+            <div class="text-3xl">${r === 1 ? '👑' : r === 2 ? '🥈' : '🥉'}</div>
+            <div class="mt-2 text-5xl">${p.avatar}</div>
+            <div class="mt-2 text-lg font-black text-white truncate">${escapeHtml(p.name)}</div>
+            <div class="mt-1 text-3xl font-black text-yellow-300">${p.score}<span class="text-sm ml-1">pt</span></div>
+            <div class="mt-1 text-xs font-bold text-slate-400">平均 ${avgSec}</div>
+          `;
+          podiumEl.appendChild(card);
+        });
+
+        // Remaining players
+        const othersEl = document.getElementById('tv-other-ranks');
+        othersEl.innerHTML = '';
+        ranked.slice(3).forEach((p, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between rounded-2xl bg-slate-900/80 px-4 py-2.5 text-sm font-bold border border-slate-800';
+          row.innerHTML = `
+            <span>${idx + 4}位 ${p.avatar} ${escapeHtml(p.name)}</span>
+            <span class="text-yellow-300 font-black">${p.score} pt</span>
+          `;
+          othersEl.appendChild(row);
+        });
+
+        // Best shots gallery
+        const shotsEl = document.getElementById('tv-best-shots');
+        shotsEl.innerHTML = '';
+        if (tvState.bestShots.length === 0) {
+          shotsEl.innerHTML = '<div class="col-span-full text-center text-xs text-slate-400 py-4">撮影した写真はありませんでした</div>';
+        } else {
+          tvState.bestShots.forEach(s => {
+            const tile = document.createElement('div');
+            tile.className = 'rounded-2xl overflow-hidden border border-slate-700 bg-slate-900';
+            tile.innerHTML = `
+              <img src="${s.photo}" alt="${escapeHtml(s.promptText)}" class="aspect-[4/3] w-full object-cover" />
+              <div class="p-2.5">
+                <div class="text-xs font-black text-yellow-300 truncate">R${s.round}: ${escapeHtml(s.promptText)}</div>
+                <div class="mt-0.5 flex items-center justify-between text-[11px] font-bold text-slate-300">
+                  <span class="truncate">${s.avatar} ${escapeHtml(s.playerName)}</span>
+                  <span class="font-mono text-sky-300">${(s.elapsedMs / 1000).toFixed(1)}s</span>
+                </div>
+              </div>
+            `;
+            shotsEl.appendChild(tile);
+          });
+        }
+      }
+
+      // ============================================================
+      // 7. SMARTPHONE CLIENT LOGIC (PeerJS + Camera)
+      // ============================================================
+      const phoneState = {
+        peer: null,
+        conn: null,
+        name: '',
+        avatar: '🐶',
+        score: 0,
+        currentPrompt: null,
+        roundStartAt: 0,
+        timerInterval: null,
+        submitted: false
+      };
+
+      function showPhoneSubview(sub) {
+        ['phone-join', 'phone-lobby', 'phone-playing', 'phone-prompt-entry', 'phone-status-screen'].forEach(id => {
+          document.getElementById(id).classList.toggle('hidden', id !== sub);
+        });
+      }
+
+      function renderPhonePromptSuggestions(list) {
+        const box = document.getElementById('phone-prompt-suggestions');
+        box.innerHTML = '';
+        list.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-pop rounded-xl border border-slate-600 bg-slate-800/90 px-3 py-1.5 text-xs font-extrabold text-slate-100 hover:border-yellow-400';
+          btn.textContent = `${item.icon || '🎯'} ${item.text}`;
+          btn.addEventListener('click', () => {
+            Sound.click();
+            document.getElementById('phone-custom-prompt-input').value = item.text;
+            document.getElementById('phone-custom-hint-input').value = item.hint || '';
+          });
+          box.appendChild(btn);
+        });
+      }
+
+      function destroyPhonePeer() {
+        if (phoneState.timerInterval) {
+          clearInterval(phoneState.timerInterval);
+          phoneState.timerInterval = null;
+        }
+        if (phoneState.conn) {
+          try { phoneState.conn.close(); } catch {}
+          phoneState.conn = null;
+        }
+        if (phoneState.peer) {
+          try { phoneState.peer.destroy(); } catch {}
+          phoneState.peer = null;
+        }
+      }
+
+      function initPhoneMode(prefillRoom = '') {
+        showView('phone');
+        showPhoneSubview('phone-join');
+        destroyPhonePeer();
+        if (prefillRoom) {
+          document.getElementById('phone-room-input').value = prefillRoom.replace(/\D/g, '').slice(0, 4);
+        }
+        const savedName = safeStorageGet('photohunt_player_name', '');
+        if (savedName && !document.getElementById('phone-name-input').value) {
+          document.getElementById('phone-name-input').value = savedName;
+        }
+        document.getElementById('phone-join-status').textContent = '';
+      }
+
+      function connectPhoneToTv() {
+        const room = document.getElementById('phone-room-input').value.trim();
+        const name = document.getElementById('phone-name-input').value.trim() || 'プレイヤー';
+        const statusEl = document.getElementById('phone-join-status');
+
+        if (!/^\d{4}$/.test(room)) {
+          statusEl.textContent = '⚠️ テレビの4ケタ番号を入れてね';
+          statusEl.className = 'text-center text-xs font-bold text-rose-400';
+          return;
+        }
+        if (typeof Peer === 'undefined') {
+          statusEl.textContent = '⚠️ 通信ライブラリが読み込めませんでした';
+          statusEl.className = 'text-center text-xs font-bold text-rose-400';
+          return;
+        }
+
+        phoneState.name = name;
+        safeStorageSet('photohunt_player_name', name);
+        statusEl.textContent = '📡 テレビにせつぞく中...';
+        statusEl.className = 'text-center text-xs font-bold text-sky-300';
+
+        destroyPhonePeer();
+        try {
+          const peer = new Peer({ debug: 0 });
+          phoneState.peer = peer;
+
+          peer.on('open', () => {
+            const conn = peer.connect(PEER_PREFIX + room, { reliable: true });
+            phoneState.conn = conn;
+
+            const timeout = setTimeout(() => {
+              if (!conn.open) {
+                statusEl.textContent = '⚠️ テレビが見つかりません。ルーム番号をかくにんしてね';
+                statusEl.className = 'text-center text-xs font-bold text-rose-400';
+              }
+            }, 8000);
+
+            conn.on('open', () => {
+              clearTimeout(timeout);
+              conn.send({
+                type: 'JOIN',
+                name: phoneState.name,
+                avatar: phoneState.avatar
+              });
+            });
+
+            conn.on('data', handlePhoneMessage);
+
+            conn.on('close', () => {
+              stopCamera();
+              showToast('テレビとの接続が切れました', 'warn');
+              showPhoneSubview('phone-join');
+            });
+          });
+
+          peer.on('error', () => {
+            statusEl.textContent = '⚠️ 接続できませんでした。番号を確認してもう一度試してね';
+            statusEl.className = 'text-center text-xs font-bold text-rose-400';
+          });
+        } catch {
+          statusEl.textContent = '⚠️ 接続エラーが発生しました';
+          statusEl.className = 'text-center text-xs font-bold text-rose-400';
+        }
+      }
+
+      function handlePhoneMessage(data) {
+        if (!data || typeof data !== 'object') return;
+
+        if (data.type === 'ERROR') {
+          showToast(data.message || '参加できませんでした', 'error');
+          return;
+        }
+
+        if (data.type === 'WELCOME') {
+          Sound.join();
+          phoneState.score = data.score || 0;
+          document.getElementById('phone-me-avatar').textContent = phoneState.avatar;
+          document.getElementById('phone-me-name').textContent = phoneState.name;
+          document.getElementById('phone-me-score').textContent = `げんざい ${phoneState.score} pt`;
+          showPhoneSubview('phone-lobby');
+        }
+
+        if (data.type === 'PROMPT_TURN') {
+          stopCamera();
+          Sound.join();
+          document.getElementById('phone-setter-round').textContent = `ROUND ${data.round} / ${data.totalRounds}`;
+          document.getElementById('phone-custom-prompt-input').value = '';
+          document.getElementById('phone-custom-hint-input').value = '';
+          renderPhonePromptSuggestions(data.suggestions && data.suggestions.length ? data.suggestions : pickPrompts(Object.keys(CATEGORIES), 3));
+          showPhoneSubview('phone-prompt-entry');
+        }
+
+        if (data.type === 'PROMPT_WAIT') {
+          stopCamera();
+          document.getElementById('phone-status-icon').textContent = data.setterAvatar || '🎤';
+          document.getElementById('phone-status-title').textContent = `${data.setterName || 'だれか'} がお題をかんがえ中…`;
+          document.getElementById('phone-status-desc').textContent = `ROUND ${data.round} / ${data.totalRounds}：お題が決まったらすぐカメラが起動します！`;
+          document.getElementById('phone-status-points').textContent = `げんざい ${phoneState.score} pt`;
+          showPhoneSubview('phone-status-screen');
+        }
+
+        if (data.type === 'ROUND_WATCH') {
+          stopCamera();
+          document.getElementById('phone-status-icon').textContent = '📺';
+          document.getElementById('phone-status-title').textContent = 'みんながさがし中！';
+          document.getElementById('phone-status-desc').textContent = `あなたのお題：「${data.promptText}」
+テレビの画面で応援しよう！`;
+          document.getElementById('phone-status-points').textContent = `げんざい ${phoneState.score} pt`;
+          showPhoneSubview('phone-status-screen');
+        }
+
+        if (data.type === 'ROUND_START') {
+          phoneState.currentPrompt = data.prompt;
+          phoneState.submitted = false;
+          phoneState.roundStartAt = performance.now();
+
+          showPhoneSubview('phone-playing');
+          document.getElementById('phone-camera-stage').classList.remove('hidden');
+          document.getElementById('phone-submitted-card').classList.add('hidden');
+
+          document.getElementById('phone-round-label').textContent = `ROUND ${data.round} / ${data.totalRounds}`;
+          document.getElementById('phone-prompt-text').textContent = data.prompt.text;
+          document.getElementById('phone-prompt-hint').textContent = data.prompt.hint;
+          stylePromptVisual(document.getElementById('phone-prompt-visual'), data.prompt);
+
+          startCamera(
+            document.getElementById('phone-video'),
+            document.getElementById('btn-phone-shutter'),
+            document.getElementById('phone-cam-fallback-msg')
+          );
+
+          if (phoneState.timerInterval) clearInterval(phoneState.timerInterval);
+          phoneState.timerInterval = setInterval(() => {
+            const elapsed = (performance.now() - phoneState.roundStartAt) / 1000;
+            if (data.timeLimit > 0) {
+              const rem = Math.max(0, data.timeLimit - elapsed);
+              document.getElementById('phone-timer-label').textContent = `${rem.toFixed(1)}秒`;
+            } else {
+              document.getElementById('phone-timer-label').textContent = `${elapsed.toFixed(1)}秒`;
+            }
+          }, 100);
+        }
+
+        if (data.type === 'ROUND_REVIEW') {
+          stopCamera();
+          if (phoneState.timerInterval) clearInterval(phoneState.timerInterval);
+          if (!phoneState.submitted) {
+            document.getElementById('phone-status-icon').textContent = '📺';
+            document.getElementById('phone-status-title').textContent = 'テレビで判定中！';
+            document.getElementById('phone-status-desc').textContent = `お題「${data.promptText}」の結果をテレビで見てね`;
+            document.getElementById('phone-status-points').textContent = `げんざい ${phoneState.score} pt`;
+            showPhoneSubview('phone-status-screen');
+          }
+        }
+
+        if (data.type === 'SCORE_UPDATE') {
+          phoneState.score = data.score;
+          document.getElementById('phone-me-score').textContent = `げんざい ${phoneState.score} pt`;
+          document.getElementById('phone-status-icon').textContent = data.rank === 1 ? '🥇' : data.gain > 0 ? '✨' : '📺';
+          document.getElementById('phone-status-title').textContent = data.gain > 0 ? `+${data.gain} ポイント獲得！` : 'つぎのラウンドがんばろう！';
+          document.getElementById('phone-status-desc').textContent = 'テレビの画面を見て待ってね';
+          document.getElementById('phone-status-points').textContent = `合計 ${phoneState.score} pt`;
+          showPhoneSubview('phone-status-screen');
+        }
+
+        if (data.type === 'GAME_OVER') {
+          stopCamera();
+          Sound.fanfare();
+          phoneState.score = data.score;
+          document.getElementById('phone-status-icon').textContent = data.finalRank === 1 ? '👑' : '🎉';
+          document.getElementById('phone-status-title').textContent = `${data.finalRank}位！（${data.totalPlayers}人中）`;
+          document.getElementById('phone-status-desc').textContent = 'おつかれさま！テレビでベストショットを見よう！';
+          document.getElementById('phone-status-points').textContent = `最終 ${data.score} pt`;
+          showPhoneSubview('phone-status-screen');
+        }
+      }
+
+      function sendPhonePhoto(dataUrl) {
+        if (phoneState.submitted) return;
+        phoneState.submitted = true;
+        const elapsedMs = Math.max(200, Math.round(performance.now() - phoneState.roundStartAt));
+
+        flashShutter();
+        Sound.shutter();
+        stopCamera();
+
+        if (phoneState.conn && phoneState.conn.open) {
+          phoneState.conn.send({
+            type: 'PHOTO',
+            photo: dataUrl,
+            elapsedMs
+          });
+        }
+
+        document.getElementById('phone-camera-stage').classList.add('hidden');
+        document.getElementById('phone-submitted-card').classList.remove('hidden');
+        document.getElementById('phone-submitted-time').textContent = `${(elapsedMs / 1000).toFixed(2)}秒！`;
+        document.getElementById('phone-submitted-preview').src = dataUrl;
+      }
+
+      // ============================================================
+      // 8. SOLO TIME ATTACK LOGIC
+      // ============================================================
+      const soloState = {
+        rounds: 5,
+        cats: ['color', 'shape', 'object', 'text'],
+        promptQueue: [],
+        index: 0,
+        startAt: 0,
+        itemStartAt: 0,
+        penaltyMs: 0,
+        results: [], // { prompt, photo, splitMs, skipped }
+        timerInterval: null
+      };
+
+      function clearSoloIntervals() {
+        if (soloState.timerInterval) {
+          clearInterval(soloState.timerInterval);
+          soloState.timerInterval = null;
+        }
+      }
+
+      function showSoloSubview(sub) {
+        ['solo-setup', 'solo-playing', 'solo-result'].forEach(id => {
+          document.getElementById(id).classList.toggle('hidden', id !== sub);
+        });
+      }
+
+      function updateSoloBestBadge() {
+        const bests = safeStorageGet('photohunt_solo_bests', {});
+        const val = bests[String(soloState.rounds)];
+        document.getElementById('solo-best-badge').textContent =
+          typeof val === 'number' ? `${(val / 1000).toFixed(1)}秒` : '--.-秒';
+      }
+
+      function initSoloMode() {
+        showView('solo');
+        showSoloSubview('solo-setup');
+        updateSoloBestBadge();
+      }
+
+      function startSoloGame() {
+        if (soloState.cats.length === 0) {
+          showToast('お題のしゅるいを1つ以上えらんでください', 'warn');
+          return;
+        }
+        soloState.promptQueue = pickPrompts(soloState.cats, soloState.rounds);
+        soloState.index = 0;
+        soloState.penaltyMs = 0;
+        soloState.results = [];
+
+        showSoloSubview('solo-playing');
+        renderSoloCurrentPrompt();
+
+        runCountdown(`タイムアタック（${soloState.rounds}問）`, () => {
+          soloState.startAt = performance.now();
+          soloState.itemStartAt = soloState.startAt;
+
+          startCamera(
+            document.getElementById('solo-video'),
+            document.getElementById('btn-solo-shutter'),
+            document.getElementById('solo-cam-fallback-msg')
+          );
+
+          clearSoloIntervals();
+          soloState.timerInterval = setInterval(() => {
+            const totalMs = (performance.now() - soloState.startAt) + soloState.penaltyMs;
+            document.getElementById('solo-stopwatch').textContent = (totalMs / 1000).toFixed(1).padStart(4, '0');
+          }, 80);
+        });
+      }
+
+      function renderSoloCurrentPrompt() {
+        const prompt = soloState.promptQueue[soloState.index];
+        const catInfo = CATEGORIES[prompt.cat] || CATEGORIES.object;
+        document.getElementById('solo-progress-badge').textContent = `${soloState.index + 1} / ${soloState.rounds} 問目`;
+        document.getElementById('solo-prompt-cat').textContent = catInfo.label;
+        document.getElementById('solo-prompt-text').textContent = prompt.text;
+        document.getElementById('solo-prompt-hint').textContent = prompt.hint;
+        stylePromptVisual(document.getElementById('solo-prompt-visual'), prompt);
+      }
+
+      function completeSoloItem(photoDataUrl, skipped = false) {
+        const now = performance.now();
+        const prompt = soloState.promptQueue[soloState.index];
+        const splitMs = Math.max(200, Math.round(now - soloState.itemStartAt));
+
+        if (skipped) {
+          soloState.penaltyMs += 10000;
+          Sound.ng();
+          showToast('パスしました（+10秒ペナルティ）', 'warn');
+        } else {
+          flashShutter();
+          Sound.shutter();
+        }
+
+        soloState.results.push({
+          prompt,
+          photo: photoDataUrl,
+          splitMs,
+          skipped
+        });
+
+        soloState.index++;
+        if (soloState.index >= soloState.rounds) {
+          finishSoloGame();
+        } else {
+          soloState.itemStartAt = performance.now();
+          renderSoloCurrentPrompt();
+        }
+      }
+
+      function finishSoloGame() {
+        clearSoloIntervals();
+        stopCamera();
+        const totalMs = Math.round((performance.now() - soloState.startAt) + soloState.penaltyMs);
+        const avgMs = totalMs / soloState.rounds;
+
+        // Check personal best
+        const bests = safeStorageGet('photohunt_solo_bests', {});
+        const key = String(soloState.rounds);
+        const isNewRecord = typeof bests[key] !== 'number' || totalMs < bests[key];
+        if (isNewRecord) {
+          bests[key] = totalMs;
+          safeStorageSet('photohunt_solo_bests', bests);
+        }
+
+        // Rank calculation by average time per item
+        const avgSec = avgMs / 1000;
+        let rankIcon = '🔥', rankTitle = 'Cランク！いいウォーミングアップ！';
+        if (avgSec <= 8) {
+          rankIcon = '👑'; rankTitle = 'Sランク！でんせつの探検マスター！';
+        } else if (avgSec <= 14) {
+          rankIcon = '🌟'; rankTitle = 'Aランク！めちゃはやハンター！';
+        } else if (avgSec <= 22) {
+          rankIcon = '👍'; rankTitle = 'Bランク！ナイススピード！';
+        }
+
+        showSoloSubview('solo-result');
+        Sound.fanfare();
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 95, spread: 75, origin: { y: 0.6 } });
+        }
+
+        document.getElementById('solo-new-record').classList.toggle('hidden', !isNewRecord);
+        document.getElementById('solo-rank-badge').textContent = rankIcon;
+        document.getElementById('solo-rank-title').textContent = rankTitle;
+        document.getElementById('solo-final-total').textContent = `${(totalMs / 1000).toFixed(1)}秒`;
+        document.getElementById('solo-final-avg').textContent = `${avgSec.toFixed(1)}秒`;
+
+        const gal = document.getElementById('solo-result-gallery');
+        gal.innerHTML = '';
+        soloState.results.forEach((r, i) => {
+          const tile = document.createElement('div');
+          tile.className = 'rounded-2xl overflow-hidden border border-slate-700 bg-slate-900';
+          tile.innerHTML = r.skipped
+            ? `<div class="aspect-[4/3] flex flex-col items-center justify-center bg-slate-950 text-rose-400 font-black text-sm">⏭️ パス (+10秒)</div>
+               <div class="p-2.5 text-xs font-bold text-slate-300 truncate">${i + 1}. ${escapeHtml(r.prompt.text)}</div>`
+            : `<img src="${r.photo}" alt="${escapeHtml(r.prompt.text)}" class="aspect-[4/3] w-full object-cover" />
+               <div class="p-2.5 flex items-center justify-between gap-1">
+                 <span class="text-xs font-bold text-white truncate">${i + 1}. ${escapeHtml(r.prompt.text)}</span>
+                 <span class="font-mono text-[11px] font-black text-emerald-300 shrink-0">${(r.splitMs / 1000).toFixed(1)}s</span>
+               </div>`;
+          gal.appendChild(tile);
+        });
+      }
+
+      // ============================================================
+      // 9. HELPERS & EVENT WIRING
+      // ============================================================
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function wireSingleSelectGroup(containerId, onChange) {
+        const container = document.getElementById(containerId);
+        container.querySelectorAll('button[data-val]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            Sound.click();
+            container.querySelectorAll('button[data-val]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            onChange(btn.dataset.val);
+          });
+        });
+      }
+
+      function wireMultiCategoryGroup(containerId, selectAllBtnId, getArr, setArr) {
+        const container = document.getElementById(containerId);
+        container.querySelectorAll('button[data-cat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            Sound.click();
+            const cat = btn.dataset.cat;
+            let arr = [...getArr()];
+            if (arr.includes(cat)) {
+              if (arr.length === 1) {
+                showToast('最低1つのしゅるいを選んでください', 'warn');
+                return;
+              }
+              arr = arr.filter(c => c !== cat);
+              btn.classList.remove('active');
+            } else {
+              arr.push(cat);
+              btn.classList.add('active');
+            }
+            setArr(arr);
+          });
+        });
+
+        document.getElementById(selectAllBtnId).addEventListener('click', () => {
+          Sound.click();
+          const all = Object.keys(CATEGORIES);
+          setArr(all);
+          container.querySelectorAll('button[data-cat]').forEach(b => b.classList.add('active'));
+        });
+      }
+
+      function initEvents() {
+        // Header controls
+        document.getElementById('btn-home-logo').addEventListener('click', () => {
+          Sound.click();
+          destroyTvPeer();
+          destroyPhonePeer();
+          showView('home');
+        });
+        document.getElementById('btn-back-home').addEventListener('click', () => {
+          Sound.click();
+          destroyTvPeer();
+          destroyPhonePeer();
+          showView('home');
+        });
+        document.getElementById('btn-sound-toggle').addEventListener('click', () => {
+          const isMuted = Sound.toggle();
+          document.getElementById('sound-icon').textContent = isMuted ? '🔇' : '🔊';
+          document.getElementById('sound-label').textContent = isMuted ? '音OFF' : '音ON';
+          if (!isMuted) Sound.click();
+        });
+
+        // Home buttons
+        document.getElementById('btn-start-tv').addEventListener('click', () => { Sound.click(); initTvHost(); });
+        document.getElementById('btn-start-phone').addEventListener('click', () => { Sound.click(); initPhoneMode(); });
+        document.getElementById('btn-start-solo').addEventListener('click', () => { Sound.click(); initSoloMode(); });
+
+        // TV Lobby controls
+        document.getElementById('btn-copy-invite').addEventListener('click', () => {
+          Sound.click();
+          const url = getInviteUrl();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url)
+              .then(() => showToast('招待URLをコピーしました！', 'success'))
+              .catch(() => fallbackCopy(url));
+          } else {
+            fallbackCopy(url);
+          }
+        });
+        document.getElementById('btn-add-bot').addEventListener('click', () => addBotPlayer());
+        document.getElementById('btn-tv-start-game').addEventListener('click', () => { Sound.click(); startTvGame(); });
+
+        wireSingleSelectGroup('tv-prompt-mode-group', v => { tvState.settings.promptMode = v; });
+        wireSingleSelectGroup('tv-rounds-group', v => { tvState.settings.rounds = Number(v); });
+        wireSingleSelectGroup('tv-timer-group', v => { tvState.settings.timeLimit = Number(v); });
+        wireSingleSelectGroup('tv-scoring-group', v => { tvState.settings.scoring = v; });
+        wireMultiCategoryGroup(
+          'tv-cats-group',
+          'btn-tv-select-all-cats',
+          () => tvState.settings.cats,
+          arr => { tvState.settings.cats = arr; }
+        );
+
+        // TV Waiting-for-Prompt fallback control
+        document.getElementById('btn-tv-fallback-prompt').addEventListener('click', () => {
+          if (tvState.phase !== 'waiting_prompt') return;
+          Sound.click();
+          const fallbackPrompt = pickPrompts(tvState.settings.cats, 1)[0];
+          tvState.promptQueue[tvState.roundIndex] = fallbackPrompt;
+          startTvRoundWithPrompt(fallbackPrompt);
+        });
+
+        // TV Playing & Review controls
+        document.getElementById('btn-tv-skip-prompt').addEventListener('click', () => {
+          Sound.click();
+          const replacement = pickPrompts(tvState.settings.cats, 1)[0];
+          tvState.promptQueue[tvState.roundIndex] = replacement;
+          startTvRoundWithPrompt(replacement);
+        });
+        document.getElementById('btn-tv-finish-round').addEventListener('click', () => {
+          Sound.click();
+          endTvRound();
+        });
+        document.getElementById('btn-tv-next-round').addEventListener('click', () => {
+          Sound.click();
+          commitTvRoundAndAdvance();
+        });
+        document.getElementById('btn-tv-play-again').addEventListener('click', () => {
+          Sound.click();
+          startTvGame();
+        });
+        document.getElementById('btn-tv-back-lobby').addEventListener('click', () => {
+          Sound.click();
+          tvState.phase = 'lobby';
+          showTvSubview('tv-lobby');
+          renderTvPlayerList();
+        });
+
+        // Phone controls
+        document.getElementById('phone-avatar-picker').querySelectorAll('.avatar-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            Sound.click();
+            document.querySelectorAll('#phone-avatar-picker .avatar-btn').forEach(b => {
+              b.classList.remove('active', 'border-yellow-400', 'bg-yellow-400/20');
+              b.classList.add('border-slate-700', 'bg-slate-900');
+            });
+            btn.classList.add('active', 'border-yellow-400', 'bg-yellow-400/20');
+            btn.classList.remove('border-slate-700', 'bg-slate-900');
+            phoneState.avatar = btn.dataset.avatar;
+          });
+        });
+
+        document.getElementById('btn-phone-connect').addEventListener('click', () => {
+          Sound.click();
+          connectPhoneToTv();
+        });
+
+        document.getElementById('btn-phone-shutter').addEventListener('click', () => {
+          const video = document.getElementById('phone-video');
+          if (!video.srcObject) return;
+          const dataUrl = compressImageSource(video);
+          sendPhonePhoto(dataUrl);
+        });
+
+        document.getElementById('phone-file-input').addEventListener('change', async e => {
+          const file = e.target.files && e.target.files[0];
+          e.target.value = '';
+          if (!file) return;
+          try {
+            const dataUrl = await fileToCompressedDataUrl(file);
+            sendPhonePhoto(dataUrl);
+          } catch {
+            showToast('写真の読み込みに失敗しました', 'error');
+          }
+        });
+
+        document.getElementById('btn-phone-demo-shot').addEventListener('click', () => {
+          const demoUrl = generateDemoPhoto(phoneState.currentPrompt, phoneState.name, phoneState.avatar);
+          sendPhonePhoto(demoUrl);
+        });
+
+        document.getElementById('btn-phone-refresh-suggestions').addEventListener('click', () => {
+          Sound.click();
+          renderPhonePromptSuggestions(pickPrompts(Object.keys(CATEGORIES), 3));
+        });
+
+        document.getElementById('btn-phone-submit-prompt').addEventListener('click', () => {
+          const text = document.getElementById('phone-custom-prompt-input').value.trim();
+          const hint = document.getElementById('phone-custom-hint-input').value.trim();
+          if (!text) {
+            showToast('お題を入力するか、候補をタップしてね！', 'warn');
+            return;
+          }
+          Sound.count(true);
+          if (phoneState.conn && phoneState.conn.open) {
+            phoneState.conn.send({
+              type: 'CUSTOM_PROMPT',
+              text,
+              hint,
+              icon: '🎤',
+              bg: 'linear-gradient(135deg,#8b5cf6,#ec4899)'
+            });
+          }
+        });
+
+        // Solo controls
+        wireSingleSelectGroup('solo-rounds-group', v => {
+          soloState.rounds = Number(v);
+          updateSoloBestBadge();
+        });
+        wireMultiCategoryGroup(
+          'solo-cats-group',
+          'btn-solo-select-all-cats',
+          () => soloState.cats,
+          arr => { soloState.cats = arr; }
+        );
+        document.getElementById('btn-solo-start').addEventListener('click', () => { Sound.click(); startSoloGame(); });
+        document.getElementById('btn-solo-shutter').addEventListener('click', () => {
+          const video = document.getElementById('solo-video');
+          if (!video.srcObject) return;
+          const dataUrl = compressImageSource(video);
+          completeSoloItem(dataUrl, false);
+        });
+        document.getElementById('solo-file-input').addEventListener('change', async e => {
+          const file = e.target.files && e.target.files[0];
+          e.target.value = '';
+          if (!file) return;
+          try {
+            const dataUrl = await fileToCompressedDataUrl(file);
+            completeSoloItem(dataUrl, false);
+          } catch {
+            showToast('写真の読み込みに失敗しました', 'error');
+          }
+        });
+        document.getElementById('btn-solo-skip').addEventListener('click', () => {
+          completeSoloItem(null, true);
+        });
+        document.getElementById('btn-solo-demo-shot').addEventListener('click', () => {
+          const prompt = soloState.promptQueue[soloState.index];
+          const demoUrl = generateDemoPhoto(prompt, 'ひとりプレイ', '⏱️');
+          completeSoloItem(demoUrl, false);
+        });
+        document.getElementById('btn-solo-retry').addEventListener('click', () => {
+          Sound.click();
+          startSoloGame();
+        });
+        document.getElementById('btn-solo-change-settings').addEventListener('click', () => {
+          Sound.click();
+          showSoloSubview('solo-setup');
+          updateSoloBestBadge();
+        });
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('招待URLをコピーしました！', 'success');
+        } catch {
+          showToast('ルーム番号を伝えて参加してください', 'info');
+        }
+        ta.remove();
+      }
+
+      // ============================================================
+      // 10. BOOTSTRAP
+      // ============================================================
+      window.addEventListener('DOMContentLoaded', () => {
+        initEvents();
+        // Auto-route to phone join if ?room=XXXX is present in URL
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const room = params.get('room');
+          if (room && /^\d{4}$/.test(room)) {
+            initPhoneMode(room);
+            return;
+          }
+        } catch {}
+        showView('home');
+      });
+    })();
+  </script>
+</body>
+</html>
