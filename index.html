@@ -310,12 +310,21 @@
             <!-- Rounds + Time Limit side-by-side -->
             <div class="grid gap-3 sm:grid-cols-2">
               <div class="space-y-1.5">
-                <label class="block text-xs font-extrabold text-slate-300">🏁 ラウンド数</label>
+                <div class="flex items-center justify-between gap-1">
+                  <label id="tv-rounds-label" class="block text-xs font-extrabold text-slate-300">🏁 ラウンド数</label>
+                  <span id="tv-total-rounds-badge" class="hidden rounded-md bg-violet-500/25 px-2 py-0.5 text-[10px] font-black text-violet-200">全 0 ラウンド</span>
+                </div>
                 <div id="tv-rounds-group" class="grid grid-cols-4 gap-1.5">
                   <button data-val="3" class="opt-pill btn-pop rounded-xl border border-slate-700 bg-slate-900/80 py-2 text-xs font-black text-slate-200">3回</button>
                   <button data-val="5" class="opt-pill active btn-pop rounded-xl border border-slate-700 bg-slate-900/80 py-2 text-xs font-black text-slate-200">5回</button>
                   <button data-val="7" class="opt-pill btn-pop rounded-xl border border-slate-700 bg-slate-900/80 py-2 text-xs font-black text-slate-200">7回</button>
                   <button data-val="10" class="opt-pill btn-pop rounded-xl border border-slate-700 bg-slate-900/80 py-2 text-xs font-black text-slate-200">10回</button>
+                </div>
+                <div id="tv-turns-per-player-group" class="hidden grid grid-cols-4 gap-1.5">
+                  <button data-val="1" class="opt-pill btn-pop rounded-xl border border-slate-700 bg-slate-900/80 py-2 text-xs font-black text-slate-200">1回</button>
+                  <button data-val="2" class="opt-pill active btn-pop rounded-xl border border-slate-700 bg-slate-900/80 py-2 text-xs font-black text-slate-200">2回</button>
+                  <button data-val="3" class="opt-pill btn-pop rounded-xl border border-slate-700 bg-slate-900/80 py-2 text-xs font-black text-slate-200">3回</button>
+                  <button data-val="4" class="opt-pill btn-pop rounded-xl border border-slate-700 bg-slate-900/80 py-2 text-xs font-black text-slate-200">4回</button>
                 </div>
               </div>
               <div class="space-y-1.5">
@@ -1201,6 +1210,7 @@
         settings: {
           promptMode: 'auto', // auto | player_turn
           rounds: 5,
+          turnsPerPlayer: 2,
           cats: ['color', 'shape', 'object', 'text'],
           timeLimit: 45,
           scoring: 'ranked'
@@ -1243,6 +1253,28 @@
           return tvState.players;
         }
         return tvState.players.filter(p => p.id !== tvState.currentSetterId);
+      }
+
+      function getTotalTvRounds() {
+        if (tvState.settings.promptMode === 'player_turn') {
+          return Math.max(1, tvState.players.length) * tvState.settings.turnsPerPlayer;
+        }
+        return tvState.settings.rounds;
+      }
+
+      function updateTvRoundsUi() {
+        const isTurnMode = tvState.settings.promptMode === 'player_turn';
+        document.getElementById('tv-rounds-label').textContent = isTurnMode ? '🏁 1人あたりの出題回数' : '🏁 ラウンド数';
+        document.getElementById('tv-rounds-group').classList.toggle('hidden', isTurnMode);
+        document.getElementById('tv-turns-per-player-group').classList.toggle('hidden', !isTurnMode);
+        const badge = document.getElementById('tv-total-rounds-badge');
+        badge.classList.toggle('hidden', !isTurnMode);
+        if (isTurnMode) {
+          const pCount = tvState.players.length;
+          badge.textContent = pCount > 0
+            ? `全 ${pCount * tvState.settings.turnsPerPlayer} ラウンド`
+            : `人数×${tvState.settings.turnsPerPlayer}回`;
+        }
       }
 
       function initTvHost() {
@@ -1387,7 +1419,7 @@
             conn.send({
               type: 'ROUND_START',
               round: tvState.roundIndex + 1,
-              totalRounds: tvState.settings.rounds,
+              totalRounds: getTotalTvRounds(),
               prompt,
               timeLimit: tvState.settings.timeLimit
             });
@@ -1452,6 +1484,7 @@
         const hintEl = document.getElementById('tv-start-hint');
 
         countEl.textContent = `${tvState.players.length}人`;
+        updateTvRoundsUi();
         startBtn.disabled = tvState.players.length === 0;
         hintEl.textContent = tvState.players.length === 0
           ? '※ 1人以上参加するとスタートできます'
@@ -1496,7 +1529,7 @@
         });
         tvState.bestShots = [];
         tvState.roundIndex = 0;
-        tvState.promptQueue = pickPrompts(tvState.settings.cats, tvState.settings.rounds);
+        tvState.promptQueue = pickPrompts(tvState.settings.cats, getTotalTvRounds());
         beginTvRound();
       }
 
@@ -1509,8 +1542,9 @@
           tvState.currentSetterId = setter.id;
           tvState.phase = 'waiting_prompt';
 
+          const totalRounds = getTotalTvRounds();
           showTvSubview('tv-waiting-prompt');
-          document.getElementById('tv-waiting-round-badge').textContent = `ROUND ${tvState.roundIndex + 1} / ${tvState.settings.rounds} ・ 🎤 じゅんばん出題`;
+          document.getElementById('tv-waiting-round-badge').textContent = `ROUND ${tvState.roundIndex + 1} / ${totalRounds} ・ 🎤 じゅんばん出題`;
           document.getElementById('tv-setter-avatar').textContent = setter.avatar;
           document.getElementById('tv-setter-name').textContent = setter.name;
           Sound.join();
@@ -1524,14 +1558,14 @@
                 p.conn.send({
                   type: 'PROMPT_TURN',
                   round: tvState.roundIndex + 1,
-                  totalRounds: tvState.settings.rounds,
+                  totalRounds,
                   suggestions
                 });
               } else {
                 p.conn.send({
                   type: 'PROMPT_WAIT',
                   round: tvState.roundIndex + 1,
-                  totalRounds: tvState.settings.rounds,
+                  totalRounds,
                   setterName: setter.name,
                   setterAvatar: setter.avatar
                 });
@@ -1566,8 +1600,9 @@
         tvState.submissions = [];
         tvState.phase = 'playing';
 
+        const totalRounds = getTotalTvRounds();
         showTvSubview('tv-playing');
-        document.getElementById('tv-round-badge').textContent = `ROUND ${tvState.roundIndex + 1} / ${tvState.settings.rounds}`;
+        document.getElementById('tv-round-badge').textContent = `ROUND ${tvState.roundIndex + 1} / ${totalRounds}`;
         const catInfo = CATEGORIES[prompt.cat] || CATEGORIES.object;
         const catBadge = document.getElementById('tv-cat-badge');
         catBadge.textContent = tvState.settings.promptMode === 'player_turn' ? '🎤 みんなの自由お題' : catInfo.label;
@@ -1591,7 +1626,7 @@
         const hunters = getActiveHunters();
         const hunterIds = new Set(hunters.map(h => h.id));
 
-        runCountdown(`ROUND ${tvState.roundIndex + 1} / ${tvState.settings.rounds}`, () => {
+        runCountdown(`ROUND ${tvState.roundIndex + 1} / ${totalRounds}`, () => {
           tvState.roundStartAt = performance.now();
 
           tvState.players.forEach(p => {
@@ -1601,7 +1636,7 @@
                 p.conn.send({
                   type: 'ROUND_START',
                   round: tvState.roundIndex + 1,
-                  totalRounds: tvState.settings.rounds,
+                  totalRounds,
                   prompt,
                   timeLimit: tvState.settings.timeLimit
                 });
@@ -1609,7 +1644,7 @@
                 p.conn.send({
                   type: 'ROUND_WATCH',
                   round: tvState.roundIndex + 1,
-                  totalRounds: tvState.settings.rounds,
+                  totalRounds,
                   promptText: prompt.text
                 });
               }
@@ -1735,12 +1770,13 @@
         showTvSubview('tv-review');
 
         const prompt = tvState.promptQueue[tvState.roundIndex];
+        const totalRounds = getTotalTvRounds();
         const setter = tvState.currentSetterId ? tvState.players.find(p => p.id === tvState.currentSetterId) : null;
         const setterNote = setter && tvState.settings.promptMode === 'player_turn' ? ` ・ 🎤 出題：${setter.avatar} ${setter.name}` : '';
-        document.getElementById('tv-review-round-meta').textContent = `ROUND ${tvState.roundIndex + 1} / ${tvState.settings.rounds} けっか・はんてい${setterNote}`;
+        document.getElementById('tv-review-round-meta').textContent = `ROUND ${tvState.roundIndex + 1} / ${totalRounds} けっか・はんてい${setterNote}`;
         document.getElementById('tv-review-prompt-name').textContent = prompt.text;
         document.getElementById('btn-tv-next-round').textContent =
-          tvState.roundIndex + 1 >= tvState.settings.rounds ? '🏆 最終けっか発表へ →' : 'ポイントを確定して次へ →';
+          tvState.roundIndex + 1 >= totalRounds ? '🏆 最終けっか発表へ →' : 'ポイントを確定して次へ →';
 
         broadcastToPhones({ type: 'ROUND_REVIEW', promptText: prompt.text });
         renderTvReviewGallery();
@@ -1863,7 +1899,7 @@
         }
 
         tvState.roundIndex++;
-        if (tvState.roundIndex >= tvState.settings.rounds) {
+        if (tvState.roundIndex >= getTotalTvRounds()) {
           showTvFinalResults();
         } else {
           beginTvRound();
@@ -2493,8 +2529,15 @@
         document.getElementById('btn-add-bot').addEventListener('click', () => addBotPlayer());
         document.getElementById('btn-tv-start-game').addEventListener('click', () => { Sound.click(); startTvGame(); });
 
-        wireSingleSelectGroup('tv-prompt-mode-group', v => { tvState.settings.promptMode = v; });
+        wireSingleSelectGroup('tv-prompt-mode-group', v => {
+          tvState.settings.promptMode = v;
+          updateTvRoundsUi();
+        });
         wireSingleSelectGroup('tv-rounds-group', v => { tvState.settings.rounds = Number(v); });
+        wireSingleSelectGroup('tv-turns-per-player-group', v => {
+          tvState.settings.turnsPerPlayer = Number(v);
+          updateTvRoundsUi();
+        });
         wireSingleSelectGroup('tv-timer-group', v => { tvState.settings.timeLimit = Number(v); });
         wireSingleSelectGroup('tv-scoring-group', v => { tvState.settings.scoring = v; });
         wireMultiCategoryGroup(
