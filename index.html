@@ -121,7 +121,7 @@
 
   <!-- Global Top Bar -->
   <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md">
-    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-2.5">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-1.5">
       <button id="btn-home-logo" class="flex items-center gap-2.5 text-left focus:outline-none">
         <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-yellow-400 to-orange-500 text-xl shadow-lg">📸</span>
         <div>
@@ -156,13 +156,13 @@
   </div>
 
   <!-- Main Container -->
-  <main class="mx-auto max-w-6xl px-4 py-6 pb-16">
+  <main class="mx-auto max-w-6xl px-4 py-3 pb-4">
 
     <!-- =========================================================
          VIEW 1: HOME / MODE SELECT
          ========================================================= -->
-    <section id="view-home" class="space-y-8">
-      <div class="text-center space-y-3 pt-2">
+    <section id="view-home" class="flex min-h-[calc(100dvh-76px)] flex-col justify-center space-y-6 py-2">
+      <div class="text-center space-y-2.5">
         <div class="inline-flex items-center gap-2 rounded-full border border-yellow-400/40 bg-yellow-400/10 px-4 py-1 text-xs sm:text-sm font-extrabold text-yellow-300">
           <span>📺 テレビを親機にして みんなでダッシュ！</span>
         </div>
@@ -170,142 +170,115 @@
           おうちのモノを<span class="bg-gradient-to-r from-yellow-300 via-orange-400 to-rose-400 bg-clip-text text-transparent"> いちばん早く </span>撮ろう！
         </h1>
         <p class="mx-auto max-w-2xl text-sm sm:text-base font-medium text-slate-300">
-          テレビに出たお題（いろ・かたち・モノ・もじ）を家じゅうから探して、スマホのカメラでパシャッ！<br class="hidden sm:inline" />
-          2人以上のパーティ対戦も、1人のタイムアタックもすぐに遊べます。
+          テレビに出たお題（いろ・かたち・モノ・もじ）を家じゅうから探して、スマホのカメラでパシャッ！
         </p>
       </div>
 
       <!-- 3 Mode Cards -->
-      <div class="grid gap-5 md:grid-cols-3">
+      <div class="grid gap-4 md:grid-cols-3">
         <!-- TV Host -->
-        <button id="btn-start-tv" class="btn-pop studio-card tv-glow group flex flex-col items-start justify-between rounded-3xl p-6 text-left">
+        <button id="btn-start-tv" class="btn-pop studio-card tv-glow group flex flex-col items-start justify-between rounded-3xl p-5 text-left">
           <div class="w-full">
-            <div class="mb-4 flex items-center justify-between">
-              <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-yellow-400 to-amber-500 text-3xl shadow-lg">📺</span>
+            <div class="mb-3 flex items-center justify-between">
+              <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-yellow-400 to-amber-500 text-2xl shadow-lg">📺</span>
               <span class="rounded-full bg-yellow-400/20 px-3 py-1 text-xs font-extrabold text-yellow-300">親機・2人〜8人</span>
             </div>
-            <h2 class="text-xl sm:text-2xl font-black text-white group-hover:text-yellow-300">テレビ（親機）ではじめる</h2>
-            <p class="mt-2 text-sm text-slate-300 leading-relaxed">
-              テレビやパソコンの画面にお題とQRコードを表示します。みんなのスマホ写真が一気にテレビに集まります！
+            <h2 class="text-xl font-black text-white group-hover:text-yellow-300">テレビ（親機）ではじめる</h2>
+            <p class="mt-1.5 text-sm text-slate-300 leading-relaxed">
+              テレビやパソコンの画面にお題とQRコードを表示。みんなのスマホ写真が一気に集まります！
             </p>
           </div>
-          <div class="mt-5 flex w-full items-center justify-between rounded-2xl bg-yellow-400 px-4 py-3 text-sm font-black text-slate-950">
+          <div class="mt-4 flex w-full items-center justify-between rounded-2xl bg-yellow-400 px-4 py-2.5 text-sm font-black text-slate-950">
             <span>ルームをつくる</span>
             <span>→</span>
           </div>
         </button>
 
         <!-- Phone Player -->
-        <button id="btn-start-phone" class="btn-pop studio-card group flex flex-col items-start justify-between rounded-3xl p-6 text-left hover:border-sky-400/60">
+        <button id="btn-start-phone" class="btn-pop studio-card group flex flex-col items-start justify-between rounded-3xl p-5 text-left hover:border-sky-400/60">
           <div class="w-full">
-            <div class="mb-4 flex items-center justify-between">
-              <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 text-3xl shadow-lg">📱</span>
+            <div class="mb-3 flex items-center justify-between">
+              <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 text-2xl shadow-lg">📱</span>
               <span class="rounded-full bg-sky-400/20 px-3 py-1 text-xs font-extrabold text-sky-300">子機・カメラ参加</span>
             </div>
-            <h2 class="text-xl sm:text-2xl font-black text-white group-hover:text-sky-300">スマホ（子機）で参加する</h2>
-            <p class="mt-2 text-sm text-slate-300 leading-relaxed">
-              テレビに表示された4ケタのルーム番号を入力（またはQR読取）して参加！カメラで撮って送信します。
+            <h2 class="text-xl font-black text-white group-hover:text-sky-300">スマホ（子機）で参加する</h2>
+            <p class="mt-1.5 text-sm text-slate-300 leading-relaxed">
+              テレビに表示された4ケタのルーム番号を入力（またはQR読取）してカメラで参加！
             </p>
           </div>
-          <div class="mt-5 flex w-full items-center justify-between rounded-2xl bg-sky-500 px-4 py-3 text-sm font-black text-white">
+          <div class="mt-4 flex w-full items-center justify-between rounded-2xl bg-sky-500 px-4 py-2.5 text-sm font-black text-white">
             <span>ルームに入る</span>
             <span>→</span>
           </div>
         </button>
 
         <!-- Solo Time Attack -->
-        <button id="btn-start-solo" class="btn-pop studio-card group flex flex-col items-start justify-between rounded-3xl p-6 text-left hover:border-emerald-400/60">
+        <button id="btn-start-solo" class="btn-pop studio-card group flex flex-col items-start justify-between rounded-3xl p-5 text-left hover:border-emerald-400/60">
           <div class="w-full">
-            <div class="mb-4 flex items-center justify-between">
-              <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-3xl shadow-lg">⏱️</span>
+            <div class="mb-3 flex items-center justify-between">
+              <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-2xl shadow-lg">⏱️</span>
               <span class="rounded-full bg-emerald-400/20 px-3 py-1 text-xs font-extrabold text-emerald-300">1人プレイ</span>
             </div>
-            <h2 class="text-xl sm:text-2xl font-black text-white group-hover:text-emerald-300">ひとりでタイムアタック</h2>
-            <p class="mt-2 text-sm text-slate-300 leading-relaxed">
-              スマホやPC1台ですぐ遊べる！次々に出るお題をクリアして、自己ベストタイムとSランクを目指そう！
+            <h2 class="text-xl font-black text-white group-hover:text-emerald-300">ひとりでタイムアタック</h2>
+            <p class="mt-1.5 text-sm text-slate-300 leading-relaxed">
+              スマホやPC1台ですぐ遊べる！次々に出るお題をクリアして自己ベストとSランクを目指そう！
             </p>
           </div>
-          <div class="mt-5 flex w-full items-center justify-between rounded-2xl bg-emerald-500 px-4 py-3 text-sm font-black text-slate-950">
+          <div class="mt-4 flex w-full items-center justify-between rounded-2xl bg-emerald-500 px-4 py-2.5 text-sm font-black text-slate-950">
             <span>タイムアタックへ</span>
             <span>→</span>
           </div>
         </button>
-      </div>
-
-      <!-- How to Play Strip -->
-      <div class="studio-card rounded-3xl p-5 sm:p-6">
-        <div class="mb-4 flex items-center justify-between">
-          <h3 class="text-sm sm:text-base font-black text-yellow-300">✨ あそびかた（3ステップ）</h3>
-          <span class="text-xs font-bold text-slate-400">GitHub Pages等で公開するとスマホと自動連携</span>
-        </div>
-        <div class="grid gap-4 sm:grid-cols-3 text-sm">
-          <div class="rounded-2xl bg-slate-900/70 p-4 border border-slate-800">
-            <div class="text-lg font-black text-yellow-400">1. つなぐ</div>
-            <p class="mt-1 text-slate-300">テレビでルームを作り、スマホでQRコードを読み取るか4ケタ番号を入力！（テスト参加機能で1台でも確認OK）</p>
-          </div>
-          <div class="rounded-2xl bg-slate-900/70 p-4 border border-slate-800">
-            <div class="text-lg font-black text-sky-400">2. さがして撮る</div>
-            <p class="mt-1 text-slate-300">色・形・モノ・文字などのお題が出たら家の中へダッシュ！見つけたらカメラでパシャッと送信。</p>
-          </div>
-          <div class="rounded-2xl bg-slate-900/70 p-4 border border-slate-800">
-            <div class="text-lg font-black text-emerald-400">3. テレビで判定！</div>
-            <p class="mt-1 text-slate-300">撮った写真が速い順にテレビに大集合！みんなで見てOKならポイント獲得！</p>
-          </div>
-        </div>
       </div>
     </section>
 
     <!-- =========================================================
          VIEW 2: TV HOST MODE
          ========================================================= -->
-    <section id="view-tv" class="hidden space-y-6">
+    <section id="view-tv" class="hidden space-y-3.5">
 
-      <!-- TV Subview A: Lobby & Settings -->
-      <div id="tv-lobby" class="grid gap-6 lg:grid-cols-12">
+      <!-- TV Subview A: Lobby & Settings (Single-screen PC/TV layout) -->
+      <div id="tv-lobby" class="grid gap-4 lg:grid-cols-12 items-start">
         <!-- Left: Room Code, QR & Players -->
-        <div class="lg:col-span-5 space-y-5">
-          <div class="studio-card tv-glow rounded-3xl p-6 text-center space-y-4">
+        <div class="lg:col-span-5 space-y-3.5">
+          <div class="studio-card tv-glow rounded-3xl p-4 space-y-3">
             <div class="flex items-center justify-between text-xs font-bold">
-              <span class="rounded-full bg-yellow-400/20 px-3 py-1 text-yellow-300">📺 テレビ親機</span>
+              <span class="rounded-full bg-yellow-400/20 px-2.5 py-0.5 text-yellow-300">📺 テレビ親機</span>
               <span id="tv-conn-status" class="flex items-center gap-1.5 text-emerald-400">
-                <span class="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
                 接続じゅんび中...
               </span>
             </div>
 
-            <div>
-              <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">ルーム番号（4ケタ）</div>
-              <div id="tv-room-code" class="mt-1 text-5xl sm:text-6xl font-black tracking-[0.2em] text-yellow-300 font-mono">----</div>
+            <!-- Side-by-side Room Code + QR -->
+            <div class="flex items-center justify-around gap-3 py-1">
+              <div class="text-left">
+                <div class="text-[11px] font-bold text-slate-400">ルーム番号（4ケタ）</div>
+                <div id="tv-room-code" class="text-4xl sm:text-5xl font-black tracking-[0.14em] text-yellow-300 font-mono leading-tight">----</div>
+                <div class="mt-2 flex flex-col gap-1.5">
+                  <button id="btn-copy-invite" class="btn-pop rounded-xl border border-slate-600 bg-slate-800 px-3 py-1.5 text-[11px] font-bold text-slate-200 hover:border-sky-400 text-left">
+                    🔗 招待URLをコピー
+                  </button>
+                  <button id="btn-add-bot" class="btn-pop rounded-xl border border-indigo-400/50 bg-indigo-500/20 px-3 py-1.5 text-[11px] font-bold text-indigo-200 hover:bg-indigo-500/30 text-left">
+                    🤖 テスト参加者を追加
+                  </button>
+                </div>
+              </div>
+              <div class="shrink-0 rounded-2xl bg-white p-2 shadow-inner">
+                <div id="tv-qr-box" class="flex h-32 w-32 items-center justify-center text-xs text-slate-500">QR作成中...</div>
+              </div>
             </div>
-
-            <!-- QR Code Container -->
-            <div class="mx-auto inline-block rounded-2xl bg-white p-3 shadow-inner">
-              <div id="tv-qr-box" class="flex h-40 w-40 items-center justify-center text-xs text-slate-500">QR作成中...</div>
-            </div>
-
-            <div class="flex flex-wrap justify-center gap-2">
-              <button id="btn-copy-invite" class="btn-pop rounded-xl border border-slate-600 bg-slate-800 px-3.5 py-2 text-xs font-bold text-slate-200 hover:border-sky-400">
-                🔗 招待URLをコピー
-              </button>
-              <button id="btn-add-bot" class="btn-pop rounded-xl border border-indigo-400/50 bg-indigo-500/20 px-3.5 py-2 text-xs font-bold text-indigo-200 hover:bg-indigo-500/30">
-                🤖 テスト参加者を追加
-              </button>
-            </div>
-            <p class="text-[11px] text-slate-400 leading-relaxed">
-              同じWi-Fiやスマホ回線からQRまたは番号で参加できます。<br/>
-              ※画面1台で動作確認したい時は「🤖 テスト参加者を追加」を押してください。
-            </p>
           </div>
 
           <!-- Joined Players List -->
-          <div class="studio-card rounded-3xl p-5">
-            <div class="mb-3 flex items-center justify-between">
-              <h3 class="text-base font-black text-white">👥 さんかメンバー</h3>
-              <span id="tv-player-count" class="rounded-full bg-sky-500/20 px-3 py-0.5 text-xs font-extrabold text-sky-300">0人</span>
+          <div class="studio-card rounded-3xl p-4">
+            <div class="mb-2 flex items-center justify-between">
+              <h3 class="text-sm font-black text-white">👥 さんかメンバー</h3>
+              <span id="tv-player-count" class="rounded-full bg-sky-500/20 px-2.5 py-0.5 text-xs font-extrabold text-sky-300">0人</span>
             </div>
-            <div id="tv-player-list" class="space-y-2 min-h-[76px]">
-              <div class="rounded-2xl border border-dashed border-slate-700 p-4 text-center text-xs font-bold text-slate-400">
-                スマホからの参加を待っています...<br/>（「🤖 テスト参加者を追加」でもすぐ遊べます）
+            <div id="tv-player-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-0.5">
+              <div class="col-span-full rounded-2xl border border-dashed border-slate-700 p-3 text-center text-xs font-bold text-slate-400">
+                スマホからの参加を待っています...<br/>（QR読取 or 4ケタ番号で参加）
               </div>
             </div>
           </div>
@@ -313,85 +286,85 @@
 
         <!-- Right: Game Settings -->
         <div class="lg:col-span-7">
-          <div class="studio-card rounded-3xl p-6 space-y-6">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-4">
-              <h2 class="text-xl sm:text-2xl font-black text-white">⚙️ ゲーム設定</h2>
+          <div class="studio-card rounded-3xl p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+              <h2 class="text-lg sm:text-xl font-black text-white">⚙️ ゲーム設定</h2>
               <span class="text-xs font-bold text-slate-400">すきなルールをえらぼう</span>
             </div>
 
             <!-- Prompt Mode (Auto vs Player Turn) -->
-            <div class="space-y-2.5">
-              <label class="block text-sm font-extrabold text-slate-200">🎲 お題のだしかた</label>
-              <div id="tv-prompt-mode-group" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <button data-val="auto" class="opt-pill active btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 px-4 py-3 text-left">
-                  <div class="text-sm font-black">🤖 テレビがおまかせ出題</div>
-                  <div class="text-[11px] opacity-85">選んだカテゴリから自動でお題を表示</div>
+            <div class="space-y-1.5">
+              <label class="block text-xs font-extrabold text-slate-300">🎲 お題のだしかた</label>
+              <div id="tv-prompt-mode-group" class="grid grid-cols-2 gap-2">
+                <button data-val="auto" class="opt-pill active btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 px-3 py-2 text-left">
+                  <div class="text-xs sm:text-sm font-black">🤖 テレビがおまかせ出題</div>
+                  <div class="text-[10px] opacity-85">選んだカテゴリから自動出題</div>
                 </button>
-                <button data-val="player_turn" class="opt-pill btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 px-4 py-3 text-left">
-                  <div class="text-sm font-black">🎤 子機がじゅんばんに出題</div>
-                  <div class="text-[11px] opacity-85">スマホを持った人が交代でお題を出す！</div>
+                <button data-val="player_turn" class="opt-pill btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 px-3 py-2 text-left">
+                  <div class="text-xs sm:text-sm font-black">🎤 子機がじゅんばんに出題</div>
+                  <div class="text-[10px] opacity-85">スマホを持った人が交代で出題</div>
                 </button>
               </div>
             </div>
 
-            <!-- Round Count -->
-            <div class="space-y-2.5">
-              <label class="block text-sm font-extrabold text-slate-200">🏁 ラウンド数</label>
-              <div id="tv-rounds-group" class="grid grid-cols-4 gap-2.5">
-                <button data-val="3" class="opt-pill btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 py-3 text-sm font-black text-slate-200">3回</button>
-                <button data-val="5" class="opt-pill active btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 py-3 text-sm font-black text-slate-200">5回</button>
-                <button data-val="7" class="opt-pill btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 py-3 text-sm font-black text-slate-200">7回</button>
-                <button data-val="10" class="opt-pill btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 py-3 text-sm font-black text-slate-200">10回</button>
+            <!-- Rounds + Time Limit side-by-side -->
+            <div class="grid gap-3 sm:grid-cols-2">
+              <div class="space-y-1.5">
+                <label class="block text-xs font-extrabold text-slate-300">🏁 ラウンド数</label>
+                <div id="tv-rounds-group" class="grid grid-cols-4 gap-1.5">
+                  <button data-val="3" class="opt-pill btn-pop rounded-xl border border-slate-700 bg-slate-900/80 py-2 text-xs font-black text-slate-200">3回</button>
+                  <button data-val="5" class="opt-pill active btn-pop rounded-xl border border-slate-700 bg-slate-900/80 py-2 text-xs font-black text-slate-200">5回</button>
+                  <button data-val="7" class="opt-pill btn-pop rounded-xl border border-slate-700 bg-slate-900/80 py-2 text-xs font-black text-slate-200">7回</button>
+                  <button data-val="10" class="opt-pill btn-pop rounded-xl border border-slate-700 bg-slate-900/80 py-2 text-xs font-black text-slate-200">10回</button>
+                </div>
+              </div>
+              <div class="space-y-1.5">
+                <label class="block text-xs font-extrabold text-slate-300">⏳ 1ラウンドの制限時間</label>
+                <div id="tv-timer-group" class="grid grid-cols-4 gap-1.5">
+                  <button data-val="30" class="opt-pill btn-pop rounded-xl border border-slate-700 bg-slate-900/80 py-2 text-xs font-black text-slate-200">30秒</button>
+                  <button data-val="45" class="opt-pill active btn-pop rounded-xl border border-slate-700 bg-slate-900/80 py-2 text-xs font-black text-slate-200">45秒</button>
+                  <button data-val="60" class="opt-pill btn-pop rounded-xl border border-slate-700 bg-slate-900/80 py-2 text-xs font-black text-slate-200">60秒</button>
+                  <button data-val="0" class="opt-pill btn-pop rounded-xl border border-slate-700 bg-slate-900/80 py-2 text-xs font-black text-slate-200">なし</button>
+                </div>
               </div>
             </div>
 
             <!-- Categories (Multi-select) -->
-            <div class="space-y-2.5">
+            <div class="space-y-1.5">
               <div class="flex items-center justify-between">
-                <label class="text-sm font-extrabold text-slate-200">🎯 お題のしゅるい（複数えらべます）</label>
-                <button id="btn-tv-select-all-cats" class="text-xs font-bold text-yellow-300 hover:underline">ぜんぶ選ぶ</button>
+                <label class="text-xs font-extrabold text-slate-300">🎯 お題のしゅるい（複数えらべます）</label>
+                <button id="btn-tv-select-all-cats" class="text-[11px] font-bold text-yellow-300 hover:underline">ぜんぶ選ぶ</button>
               </div>
-              <div id="tv-cats-group" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                <button data-cat="color" class="cat-pill active btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 px-3 py-3 text-sm font-black">🎨 いろ</button>
-                <button data-cat="shape" class="cat-pill active btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 px-3 py-3 text-sm font-black">🔷 かたち</button>
-                <button data-cat="object" class="cat-pill active btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 px-3 py-3 text-sm font-black">🏠 モノ</button>
-                <button data-cat="text" class="cat-pill active btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 px-3 py-3 text-sm font-black">🔤 もじ・すうじ</button>
-                <button data-cat="mission" class="cat-pill btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 px-3 py-3 text-sm font-black col-span-2 sm:col-span-2">✨ おもしろミッション</button>
-              </div>
-            </div>
-
-            <!-- Time Limit -->
-            <div class="space-y-2.5">
-              <label class="block text-sm font-extrabold text-slate-200">⏳ 1ラウンドの制限時間</label>
-              <div id="tv-timer-group" class="grid grid-cols-4 gap-2.5">
-                <button data-val="30" class="opt-pill btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 py-2.5 text-sm font-black text-slate-200">30秒</button>
-                <button data-val="45" class="opt-pill active btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 py-2.5 text-sm font-black text-slate-200">45秒</button>
-                <button data-val="60" class="opt-pill btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 py-2.5 text-sm font-black text-slate-200">60秒</button>
-                <button data-val="0" class="opt-pill btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 py-2.5 text-sm font-black text-slate-200">なし</button>
+              <div id="tv-cats-group" class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+                <button data-cat="color" class="cat-pill active btn-pop rounded-xl border border-slate-700 bg-slate-900/80 px-2 py-2 text-xs font-black">🎨 いろ</button>
+                <button data-cat="shape" class="cat-pill active btn-pop rounded-xl border border-slate-700 bg-slate-900/80 px-2 py-2 text-xs font-black">🔷 かたち</button>
+                <button data-cat="object" class="cat-pill active btn-pop rounded-xl border border-slate-700 bg-slate-900/80 px-2 py-2 text-xs font-black">🏠 モノ</button>
+                <button data-cat="text" class="cat-pill active btn-pop rounded-xl border border-slate-700 bg-slate-900/80 px-2 py-2 text-xs font-black">🔤 もじ</button>
+                <button data-cat="mission" class="cat-pill btn-pop rounded-xl border border-slate-700 bg-slate-900/80 px-2 py-2 text-xs font-black col-span-2 sm:col-span-1">✨ ミッション</button>
               </div>
             </div>
 
             <!-- Scoring Rule -->
-            <div class="space-y-2.5">
-              <label class="block text-sm font-extrabold text-slate-200">🏆 ポイントルール</label>
-              <div id="tv-scoring-group" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <button data-val="ranked" class="opt-pill active btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 px-4 py-3 text-left">
-                  <div class="text-sm font-black">🥇 はやさ順ポイント</div>
-                  <div class="text-[11px] opacity-85">1位 3pt / 2位 2pt / 3位以降 1pt</div>
+            <div class="space-y-1.5">
+              <label class="block text-xs font-extrabold text-slate-300">🏆 ポイントルール</label>
+              <div id="tv-scoring-group" class="grid grid-cols-2 gap-2">
+                <button data-val="ranked" class="opt-pill active btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 px-3 py-2 text-left">
+                  <div class="text-xs sm:text-sm font-black">🥇 はやさ順ポイント</div>
+                  <div class="text-[10px] opacity-85">1位 3pt / 2位 2pt / 3位以降 1pt</div>
                 </button>
-                <button data-val="winner_only" class="opt-pill btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 px-4 py-3 text-left">
-                  <div class="text-sm font-black">⚡ 1番はやい人だけ！</div>
-                  <div class="text-[11px] opacity-85">最速でOKだった1人だけに 1pt</div>
+                <button data-val="winner_only" class="opt-pill btn-pop rounded-2xl border border-slate-700 bg-slate-900/80 px-3 py-2 text-left">
+                  <div class="text-xs sm:text-sm font-black">⚡ 1番はやい人だけ！</div>
+                  <div class="text-[10px] opacity-85">最速でOKだった1人だけに 1pt</div>
                 </button>
               </div>
             </div>
 
             <!-- Start Button -->
-            <div class="pt-2">
-              <button id="btn-tv-start-game" disabled class="btn-pop w-full rounded-2xl bg-gradient-to-r from-yellow-400 via-amber-400 to-orange-500 py-4 text-lg sm:text-xl font-black text-slate-950 shadow-xl">
+            <div class="pt-1">
+              <button id="btn-tv-start-game" disabled class="btn-pop w-full rounded-2xl bg-gradient-to-r from-yellow-400 via-amber-400 to-orange-500 py-3 text-base sm:text-lg font-black text-slate-950 shadow-xl">
                 🚀 ゲームスタート！
               </button>
-              <p id="tv-start-hint" class="mt-2 text-center text-xs font-bold text-amber-300">
+              <p id="tv-start-hint" class="mt-1.5 text-center text-[11px] font-bold text-amber-300">
                 ※ 1人以上参加するとスタートできます
               </p>
             </div>
@@ -400,24 +373,24 @@
       </div>
 
       <!-- TV Subview A2: Waiting for Player Setter Prompt -->
-      <div id="tv-waiting-prompt" class="hidden space-y-6">
-        <div class="studio-card tv-glow rounded-[2rem] p-8 sm:p-12 text-center space-y-6">
-          <div id="tv-waiting-round-badge" class="inline-block rounded-full bg-violet-500/25 border border-violet-400/50 px-5 py-1.5 text-sm sm:text-base font-black text-violet-200">
+      <div id="tv-waiting-prompt" class="hidden">
+        <div class="studio-card tv-glow rounded-[2rem] p-6 sm:p-8 text-center space-y-4">
+          <div id="tv-waiting-round-badge" class="inline-block rounded-full bg-violet-500/25 border border-violet-400/50 px-4 py-1 text-sm font-black text-violet-200">
             ROUND 1 / 5 ・ 🎤 じゅんばん出題
           </div>
-          <div id="tv-setter-avatar" class="mx-auto flex h-28 w-28 sm:h-32 sm:w-32 items-center justify-center rounded-3xl bg-gradient-to-br from-violet-500 to-fuchsia-600 text-6xl sm:text-7xl shadow-2xl border-4 border-white/20 animate-bounce">
+          <div id="tv-setter-avatar" class="mx-auto flex h-24 w-24 items-center justify-center rounded-3xl bg-gradient-to-br from-violet-500 to-fuchsia-600 text-5xl shadow-2xl border-4 border-white/20 animate-bounce">
             🐶
           </div>
           <div>
-            <div class="text-sm sm:text-base font-extrabold text-slate-300">こんかいのお題マスター</div>
-            <h2 id="tv-setter-name" class="mt-1 text-3xl sm:text-5xl font-black text-yellow-300">プレイヤー</h2>
+            <div class="text-xs sm:text-sm font-extrabold text-slate-300">こんかいのお題マスター</div>
+            <h2 id="tv-setter-name" class="mt-0.5 text-3xl sm:text-4xl font-black text-yellow-300">プレイヤー</h2>
           </div>
-          <p class="mx-auto max-w-xl text-base sm:text-xl font-bold text-white">
+          <p class="mx-auto max-w-xl text-base sm:text-lg font-bold text-white">
             📱 スマホでお題を入力してね！<br/>
-            <span class="text-sm text-slate-400">ほかの人は じゅんびして待っていよう！</span>
+            <span class="text-xs sm:text-sm text-slate-400">ほかの人は じゅんびして待っていよう！</span>
           </p>
-          <div class="pt-2">
-            <button id="btn-tv-fallback-prompt" class="btn-pop rounded-2xl border border-slate-600 bg-slate-800/90 px-5 py-3 text-xs sm:text-sm font-bold text-slate-200 hover:border-yellow-400">
+          <div class="pt-1">
+            <button id="btn-tv-fallback-prompt" class="btn-pop rounded-2xl border border-slate-600 bg-slate-800/90 px-4 py-2.5 text-xs font-bold text-slate-200 hover:border-yellow-400">
               🎲 テレビが代わりにお題をだす
             </button>
           </div>
@@ -425,93 +398,96 @@
       </div>
 
       <!-- TV Subview B: Active Round -->
-      <div id="tv-playing" class="hidden space-y-6">
+      <div id="tv-playing" class="hidden space-y-3.5">
         <!-- Top Status Bar -->
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <span id="tv-round-badge" class="rounded-2xl bg-yellow-400 px-4 py-2 text-base sm:text-lg font-black text-slate-950">ROUND 1 / 5</span>
-            <span id="tv-cat-badge" class="rounded-2xl border border-sky-400/40 bg-sky-500/20 px-4 py-2 text-sm sm:text-base font-extrabold text-sky-200">🎨 いろ</span>
-            <span id="tv-setter-badge" class="hidden rounded-2xl border border-violet-400/50 bg-violet-500/25 px-3.5 py-2 text-xs sm:text-sm font-black text-violet-200">🎤 出題：プレイヤー</span>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="tv-round-badge" class="rounded-xl bg-yellow-400 px-3.5 py-1.5 text-sm sm:text-base font-black text-slate-950">ROUND 1 / 5</span>
+            <span id="tv-cat-badge" class="rounded-xl border border-sky-400/40 bg-sky-500/20 px-3.5 py-1.5 text-xs sm:text-sm font-extrabold text-sky-200">🎨 いろ</span>
+            <span id="tv-setter-badge" class="hidden rounded-xl border border-violet-400/50 bg-violet-500/25 px-3 py-1.5 text-xs font-black text-violet-200">🎤 出題：プレイヤー</span>
           </div>
-          <div class="flex items-center gap-3">
-            <div class="flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-900/90 px-4 py-2">
-              <span class="text-lg">⏱️</span>
-              <span id="tv-timer-display" class="font-mono text-2xl sm:text-3xl font-black text-yellow-300">45.0</span>
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900/90 px-3.5 py-1">
+              <span class="text-base">⏱️</span>
+              <span id="tv-timer-display" class="font-mono text-xl sm:text-2xl font-black text-yellow-300">45.0</span>
             </div>
-            <button id="btn-tv-skip-prompt" class="btn-pop rounded-xl border border-slate-600 bg-slate-800 px-3.5 py-2.5 text-xs font-bold text-slate-200 hover:border-yellow-400">
+            <button id="btn-tv-skip-prompt" class="btn-pop rounded-xl border border-slate-600 bg-slate-800 px-3 py-2 text-xs font-bold text-slate-200 hover:border-yellow-400">
               🔀 お題かえる
             </button>
-            <button id="btn-tv-finish-round" class="btn-pop rounded-xl bg-emerald-500 px-4 py-2.5 text-xs sm:text-sm font-black text-slate-950">
+            <button id="btn-tv-finish-round" class="btn-pop rounded-xl bg-emerald-500 px-3.5 py-2 text-xs sm:text-sm font-black text-slate-950">
               ✅ 判定へすすむ
             </button>
           </div>
         </div>
 
         <!-- Giant TV Prompt Stage -->
-        <div class="studio-card tv-glow rounded-[2rem] p-8 sm:p-12 text-center relative overflow-hidden">
-          <div class="text-sm sm:text-base font-extrabold text-slate-400 mb-3">おうちの中から これをさがして 撮ろう！</div>
-          <div id="tv-prompt-visual" class="mx-auto mb-5 flex h-28 w-28 sm:h-36 sm:w-36 items-center justify-center rounded-3xl text-6xl sm:text-7xl shadow-2xl border-4 border-white/20"></div>
-          <div id="tv-prompt-text" class="text-4xl sm:text-6xl font-black tracking-tight text-white leading-tight"></div>
-          <div id="tv-prompt-hint" class="mt-3 text-base sm:text-xl font-bold text-yellow-300/90"></div>
+        <div class="studio-card tv-glow rounded-3xl p-5 sm:p-7 text-center relative overflow-hidden">
+          <div class="text-xs sm:text-sm font-extrabold text-slate-400 mb-2">おうちの中から これをさがして 撮ろう！</div>
+          <div id="tv-prompt-visual" class="mx-auto mb-3 flex h-24 w-24 sm:h-28 sm:w-28 items-center justify-center rounded-3xl text-5xl sm:text-6xl shadow-2xl border-4 border-white/20"></div>
+          <div id="tv-prompt-text" class="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight"></div>
+          <div id="tv-prompt-hint" class="mt-2 text-sm sm:text-lg font-bold text-yellow-300/90"></div>
         </div>
 
         <!-- Live Player Progress Strip -->
-        <div class="studio-card rounded-3xl p-5">
-          <div class="mb-3 flex items-center justify-between">
-            <h3 class="text-sm sm:text-base font-black text-slate-200">📡 みんなの撮影じょうきょう</h3>
-            <span id="tv-submitted-counter" class="text-xs sm:text-sm font-black text-emerald-400">0 / 0 人 撮影ずみ</span>
+        <div class="studio-card rounded-3xl p-3.5">
+          <div class="mb-2 flex items-center justify-between">
+            <h3 class="text-xs sm:text-sm font-black text-slate-200">📡 みんなの撮影じょうきょう</h3>
+            <span id="tv-submitted-counter" class="text-xs font-black text-emerald-400">0 / 0 人 撮影ずみ</span>
           </div>
-          <div id="tv-live-players" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+          <div id="tv-live-players" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
         </div>
       </div>
 
       <!-- TV Subview C: Round Review & Judging -->
-      <div id="tv-review" class="hidden space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+      <div id="tv-review" class="hidden space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <div class="text-xs font-extrabold text-yellow-300" id="tv-review-round-meta">ROUND 1 けっか・はんてい</div>
-            <h2 class="text-2xl sm:text-3xl font-black text-white">お題：「<span id="tv-review-prompt-name" class="text-yellow-300"></span>」</h2>
+            <h2 class="text-xl sm:text-2xl font-black text-white">お題：「<span id="tv-review-prompt-name" class="text-yellow-300"></span>」</h2>
           </div>
-          <button id="btn-tv-next-round" class="btn-pop rounded-2xl bg-gradient-to-r from-yellow-400 to-orange-500 px-6 py-3.5 text-base sm:text-lg font-black text-slate-950 shadow-xl">
+          <button id="btn-tv-next-round" class="btn-pop rounded-2xl bg-gradient-to-r from-yellow-400 to-orange-500 px-5 py-2.5 text-sm sm:text-base font-black text-slate-950 shadow-xl">
             ポイントを確定して次へ →
           </button>
         </div>
 
-        <div class="rounded-2xl border border-sky-400/30 bg-sky-500/10 px-4 py-3 text-xs sm:text-sm font-bold text-sky-200">
+        <div class="rounded-xl border border-sky-400/30 bg-sky-500/10 px-3.5 py-2 text-xs font-bold text-sky-200">
           💡 速い順に並んでいます！お題とちがう写真があればカードをタップして「❌ NG」にできます（自動再計算）。
         </div>
 
-        <div id="tv-review-gallery" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
+        <div id="tv-review-gallery" class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3"></div>
 
         <!-- Current Standings Mini Bar -->
-        <div class="studio-card rounded-3xl p-5">
-          <h3 class="mb-3 text-sm font-black text-slate-300">📊 げんざいの合計ポイント（予定）</h3>
-          <div id="tv-review-standings" class="flex flex-wrap gap-3"></div>
+        <div class="studio-card rounded-2xl p-3.5">
+          <h3 class="mb-2 text-xs font-black text-slate-300">📊 げんざいの合計ポイント（予定）</h3>
+          <div id="tv-review-standings" class="flex flex-wrap gap-2"></div>
         </div>
       </div>
 
       <!-- TV Subview D: Final Results -->
-      <div id="tv-final" class="hidden space-y-6">
-        <div class="studio-card tv-glow rounded-[2rem] p-8 text-center space-y-5">
-          <div class="text-sm font-extrabold text-yellow-300 tracking-widest">🎉 FINAL RESULTS 🎉</div>
-          <h2 class="text-3xl sm:text-5xl font-black text-white">けっかはっぴょう！</h2>
-          <div id="tv-podium" class="mx-auto grid max-w-3xl gap-4 sm:grid-cols-3 items-end pt-4"></div>
-          <div id="tv-other-ranks" class="mx-auto max-w-2xl space-y-2 pt-2"></div>
-
-          <div class="flex flex-wrap justify-center gap-3 pt-4">
-            <button id="btn-tv-play-again" class="btn-pop rounded-2xl bg-gradient-to-r from-yellow-400 to-orange-500 px-7 py-3.5 text-base font-black text-slate-950 shadow-lg">
-              🔁 おなじメンバーでもう1回！
-            </button>
-            <button id="btn-tv-back-lobby" class="btn-pop rounded-2xl border border-slate-600 bg-slate-800 px-6 py-3.5 text-base font-black text-white">
-              ⚙️ 設定をかえる
-            </button>
+      <div id="tv-final" class="hidden space-y-3.5">
+        <div class="studio-card tv-glow rounded-3xl p-5 text-center space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-left">
+              <div class="text-[11px] font-extrabold text-yellow-300 tracking-widest">🎉 FINAL RESULTS</div>
+              <h2 class="text-2xl sm:text-3xl font-black text-white">けっかはっぴょう！</h2>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-tv-play-again" class="btn-pop rounded-xl bg-gradient-to-r from-yellow-400 to-orange-500 px-4 py-2 text-xs sm:text-sm font-black text-slate-950 shadow-lg">
+                🔁 おなじメンバーでもう1回！
+              </button>
+              <button id="btn-tv-back-lobby" class="btn-pop rounded-xl border border-slate-600 bg-slate-800 px-4 py-2 text-xs sm:text-sm font-black text-white">
+                ⚙️ 設定をかえる
+              </button>
+            </div>
           </div>
+          <div id="tv-podium" class="mx-auto grid max-w-3xl gap-3 sm:grid-cols-3 items-end pt-1"></div>
+          <div id="tv-other-ranks" class="mx-auto max-w-2xl space-y-1.5"></div>
         </div>
 
         <!-- Best Shots Gallery -->
-        <div class="studio-card rounded-3xl p-6 space-y-4">
-          <h3 class="text-lg font-black text-yellow-300">📸 こんかいの 1位ベストショット集</h3>
-          <div id="tv-best-shots" class="grid gap-4 grid-cols-2 sm:grid-cols-3 md:grid-cols-4"></div>
+        <div class="studio-card rounded-3xl p-4 space-y-2.5">
+          <h3 class="text-sm font-black text-yellow-300">📸 こんかいの 1位ベストショット集</h3>
+          <div id="tv-best-shots" class="grid gap-3 grid-cols-2 sm:grid-cols-4 md:grid-cols-5"></div>
         </div>
       </div>
     </section>
@@ -1302,8 +1278,8 @@
           try {
             new QRCode(box, {
               text: inviteUrl,
-              width: 156,
-              height: 156,
+              width: 124,
+              height: 124,
               colorDark: '#0f172a',
               colorLight: '#ffffff',
               correctLevel: QRCode.CorrectLevel.M
@@ -1329,8 +1305,12 @@
           tvState.peer = peer;
 
           peer.on('open', () => {
-            statusEl.innerHTML = '<span class="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse"></span>スマホ接続OK';
+            statusEl.innerHTML = '<span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>スマホ接続OK';
             statusEl.className = 'flex items-center gap-1.5 text-emerald-400';
+          });
+
+          peer.on('disconnected', () => {
+            try { peer.reconnect(); } catch {}
           });
 
           peer.on('connection', conn => {
@@ -1787,7 +1767,7 @@
             card.type = 'button';
             card.className = `btn-pop studio-card rounded-3xl overflow-hidden text-left transition-all ${sub.valid ? (info.rank === 1 ? 'border-yellow-400 tv-glow' : 'border-emerald-400/50') : 'photo-card-ng'}`;
             card.innerHTML = `
-              <div class="relative aspect-[4/3] w-full bg-slate-950 overflow-hidden">
+              <div class="relative aspect-[16/10] w-full bg-slate-950 overflow-hidden">
                 <img src="${sub.photo}" alt="${escapeHtml(p.name)}の写真" class="h-full w-full object-cover" />
                 <div class="absolute left-3 top-3 rounded-xl bg-slate-950/85 px-3 py-1 text-sm font-black ${info.rank === 1 ? 'text-yellow-300' : 'text-white'}">
                   ${medal}
@@ -1939,11 +1919,11 @@
               : 'border-slate-700 bg-slate-900/80'
           }`;
           card.innerHTML = `
-            <div class="text-3xl">${r === 1 ? '👑' : r === 2 ? '🥈' : '🥉'}</div>
-            <div class="mt-2 text-5xl">${p.avatar}</div>
-            <div class="mt-2 text-lg font-black text-white truncate">${escapeHtml(p.name)}</div>
-            <div class="mt-1 text-3xl font-black text-yellow-300">${p.score}<span class="text-sm ml-1">pt</span></div>
-            <div class="mt-1 text-xs font-bold text-slate-400">平均 ${avgSec}</div>
+            <div class="text-2xl">${r === 1 ? '👑' : r === 2 ? '🥈' : '🥉'}</div>
+            <div class="mt-1 text-4xl">${p.avatar}</div>
+            <div class="mt-1 text-base font-black text-white truncate">${escapeHtml(p.name)}</div>
+            <div class="text-2xl font-black text-yellow-300">${p.score}<span class="text-xs ml-1">pt</span></div>
+            <div class="text-[11px] font-bold text-slate-400">平均 ${avgSec}</div>
           `;
           podiumEl.appendChild(card);
         });
